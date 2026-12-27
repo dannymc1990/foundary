@@ -82,7 +82,7 @@ Set `FACTORY_STATE` to an absolute path to keep the state somewhere else.
 
 ## Install: existing repo (use **discover**)
 
-1. **Install the package** in the repo root: `bun add --trust git+ssh://git@github.com:dannymc1990/foundary.git`.
+1. **Install the package** in the repo root: `bun add --trust github:dannymc1990/foundary`.
    It adds the agents and skills to `.agents/` and `.claude/`, and keeps any you already have.
    Without `--trust` Bun blocks the install script and the next step adds them.
 2. **Wire it:** `bun factory init --lite` asks the app name and main branch and uses the defaults for the rest.
@@ -111,7 +111,7 @@ Set `FACTORY_STATE` to an absolute path to keep the state somewhere else.
 
 ## Install: new repo (use **setup**)
 
-1. `git init`, `bun init -y`, `bun add --trust git+ssh://git@github.com:dannymc1990/foundary.git`.
+1. `git init`, `bun init -y`, `bun add --trust github:dannymc1990/foundary`.
 2. Open your coding agent (`claude` or `agy`) in the repo and say *"use the setup agent"*. It asks five questions (what the
    app is, stack, monorepo or not, linter, your name), then builds the skeleton with one proven slice
    per tier, runs `init`, writes standards and the docs map, **adapts the scribe** to this
