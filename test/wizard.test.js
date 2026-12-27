@@ -2,7 +2,7 @@
 // Run with: bun test ./test/wizard.test.js
 import { expect, test } from "bun:test";
 import { EventEmitter } from "node:events";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -133,6 +133,40 @@ test("[spec] the defaults fit the repo: its name, main branch, linter and typech
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+/** The defaults for a repo with these files: { path: text }. */
+function valuesFor(files) {
+  const dir = mkdtempSync(join(tmpdir(), "foundary-repo-"));
+  try {
+    for (const [f, text] of Object.entries(files)) {
+      mkdirSync(join(dir, f, ".."), { recursive: true });
+      writeFileSync(join(dir, f), text);
+    }
+    return initialValues(dir, git, "biome");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("[spec] init uses the repo's test runner: its test script, then a config file, then a dependency", () => {
+  const cmd = (files) => valuesFor(files).tests.fullCmd;
+  const both = '"devDependencies":{"vitest":"4","jest":"30"}';
+  expect(cmd({ "package.json": `{"scripts":{"test":"jest --ci"},${both}}` })).toContain("jest");
+  expect(cmd({ "package.json": `{${both}}`, "jest.config.js": "" })).toContain("jest");
+  expect(cmd({ "package.json": '{"devDependencies":{"vitest":"4"}}' })).toContain("vitest run");
+  expect(cmd({ "package.json": `{"scripts":{"test":"bun test"},${both}}` })).toBe(defaults.tests.fullCmd);
+  expect(valuesFor({ "vitest.config.ts": "" }).tests.fullSuiteTriggers).toContain("vitest.config.ts");
+});
+
+test("[spec] init uses the standards and roadmap a repo has, and workers may not edit them", () => {
+  const v = valuesFor({ "CONTRIBUTING.md": "# Contributing\n\n## Code style\n", "ROADMAP.md": "# Roadmap\n" });
+  expect([v.standards.doc, v.roadmap.file]).toEqual(["CONTRIBUTING.md", "ROADMAP.md"]);
+  expect(v.gate.protectedPaths).toEqual([...defaults.gate.protectedPaths, "CONTRIBUTING.md", "ROADMAP.md"]);
+  const named = valuesFor({ "AGENTS.md": "## Conventions\n", "docs/STYLE_GUIDE.md": "", "docs/roadmap.md": "" });
+  expect([named.standards.doc, named.roadmap.file]).toEqual(["docs/STYLE_GUIDE.md", "docs/roadmap.md"]);
+  const none = valuesFor({ "CLAUDE.md": "# Commands\n" });
+  expect([none.standards.doc, none.roadmap.file]).toEqual([defaults.standards.doc, null]);
 });
 
 test("index.d.ts is up to date (bun run types)", () => {

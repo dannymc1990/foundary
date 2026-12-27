@@ -614,6 +614,9 @@ async function init() {
     const had = existsSync(configFile);
     writeFileSync(configFile, renderConfig(values));
     say(`${had ? "rewrote" : "created"} factory.config.js`);
+    say(`tests: ${values.tests.fullCmd}`);
+    if (existsSync(join(root, values.standards.doc))) say(`standards: ${values.standards.doc}`);
+    if (values.roadmap.file) say(`roadmap: ${values.roadmap.file}`);
   } else if (linter && !writeLinter(configFile, linter)) say(`WARNING: could not set the linter in factory.config.js; add this line to it: linter: "${linter}",`);
   if (linter) {
     say(`linter: ${linter}`);

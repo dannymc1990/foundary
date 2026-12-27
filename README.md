@@ -32,7 +32,9 @@ editor checks.
   replaces it, Tab edits it. Shift+Tab goes back, Ctrl-D keeps all the rest, Esc cancels without changes.
 
 Run it again to keep the file or go through its current values. The defaults fit the repo: its main branch,
-the linter it already has (else Biome), and a typecheck only with a `tsconfig.json`. The linter is installed,
+the linter it already has (else Biome), its test runner (Vitest or Jest, else `bun test`), and a typecheck
+only with a `tsconfig.json`. Code standards and a `ROADMAP.md` you already have are used where they are;
+`AGENTS.md`, `CLAUDE.md` and `CONTRIBUTING.md` count as standards when a heading in them says so. The linter is installed,
 with a starter config if there is none; `bun factory init --linter` changes just that.
 
 ### Update
