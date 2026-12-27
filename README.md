@@ -19,8 +19,8 @@ bun foundary init --lite
 
 | Step | Adds |
 | --- | --- |
-| install | `.agents/agents`, `.agents/skills`, `.agents/context`, `.agents/hooks.json`, `.claude/agents`, `.claude/skills`, hooks in `.claude/settings.json` |
-| `bun foundary init` | the above if missing, plus `factory.config.js`, the linter you pick and its config, `docs/`, the atlas folders, the `atlas` and `gate` scripts, `.gitignore` entry and a pre-commit hook for the factory's own agents |
+| install | `.agents/agents`, `.agents/skills`, `.agents/context`, `.agents/hooks.json`, `.claude/agents`, `.claude/skills`, hooks in `.claude/settings.json`, `.foundary/` in `.gitignore` (created if there is none) |
+| `bun foundary init` | the above if missing, plus `factory.config.js`, the linter you pick and its config, `docs/`, the atlas folders, the `atlas` and `gate` scripts, and a pre-commit hook for the factory's own agents |
 
 ### Configure
 

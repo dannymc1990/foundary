@@ -43,8 +43,8 @@ been run.
 - For a step with many parts, add an indented line per part (`  - [ ] core/combat.md`) before you start
   them, and tick each when it is done. The step itself is ticked last.
 - **Continuing:** skip the ticked steps and start at the first open one. You remember nothing of the
-  earlier run, so read what it left: `.factory/discovery.md`, `docs/ROADMAP.md`, `git status`. If
-  `.factory/discovery.md` is missing but step 4 is ticked, make the map again. The open step may be
+  earlier run, so read what it left: `.foundary/discovery.md`, `docs/ROADMAP.md`, `git status`. If
+  `.foundary/discovery.md` is missing but step 4 is ticked, make the map again. The open step may be
   half done: keep what is right and finish it.
 
 ## 0. Read, don't write (yet)
@@ -53,7 +53,7 @@ Read `factory.config.js` (or `node_modules/foundary/index.d.ts`, which lists eve
 wired yet) and `.agents/agents/scribe.md`, so you know the tiers, the atlas page format and what the
 scribe expects in a briefing. **Write nothing until step 2 has passed.** If the roadmap gate
 aborts, the repository must be exactly as you found it, apart from the abort report and the checklist.
-If `.factory/discovery-abort.md` is there from an earlier run, read it for the human's answers, and
+If `.foundary/discovery-abort.md` is there from an earlier run, read it for the human's answers, and
 delete it once the gate passes.
 
 ## 1. Survey (cheaply)
@@ -133,7 +133,7 @@ You pass the gate only if **all** of these are true:
 
 If any condition fails, **abort**:
 
-- Write `.factory/discovery-abort.md`, creating the folder if needed. Apart from
+- Write `.foundary/discovery-abort.md`, creating the folder if needed. Apart from
   the checklist, where step 2 stays open, that file is the only thing you write. Include:
   - which condition(s) failed
   - the sources you found
@@ -200,7 +200,7 @@ and its churn from step 1. Rank by churn: the subsystems people touch most get m
 note the generic "adding one" recipes the tier needs (a new route, service, component, migration)
 for the tier's `recipes.md`.
 
-Write the map to `.factory/discovery.md`. It's your working file and the scribes' briefing.
+Write the map to `.foundary/discovery.md`. It's your working file and the scribes' briefing.
 
 ## 5. Brief the scribes in parallel
 

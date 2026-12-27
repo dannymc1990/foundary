@@ -13,8 +13,8 @@ function withDir(fn) {
   return fn(dir).finally(() => rmSync(dir, { recursive: true, force: true }));
 }
 
-test("the relay folder sits under the workspace's gitignored .factory", () => {
-  expect(askDirFor("/w/t-142").replaceAll("\\", "/")).toBe("/w/t-142/.factory/ask");
+test("the relay folder sits under the workspace's gitignored .foundary", () => {
+  expect(askDirFor("/w/t-142").replaceAll("\\", "/")).toBe("/w/t-142/.foundary/ask");
 });
 
 test("a relayed question reaches the factory's scribe and its answer comes back", () =>

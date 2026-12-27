@@ -97,7 +97,7 @@ or `Added t-mx2def "Team accounts" as a feature — the foreman will split it.`
 
 ## Don'ts
 
-- Don't edit tickets by hand in `.factory/`. Always go through the CLI.
+- Don't edit tickets by hand in `.foundary/`. Always go through the CLI.
 - Don't start `bun foundary run` (the endless loop) in the foreground.
 - Don't accept, reject or drop on your own judgement. Those are the human's calls. Suggest; they decide.
 - Don't invent acceptance criteria that change what the user asked for. If you'd need to guess what

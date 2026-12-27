@@ -31,7 +31,7 @@ test("[spec] a fresh repo gets the agents, skills, shared context and hooks", ()
 test("[spec] running it again changes nothing", () => {
   scaffold(dir);
   const before = read(".claude/settings.json") + read(".agents/hooks.json");
-  expect(scaffold(dir)).toEqual({ created: [], replaced: [], differ: [], hooks: [] });
+  expect(scaffold(dir)).toEqual({ created: [], replaced: [], differ: [], hooks: [], ignored: false });
   expect(read(".claude/settings.json") + read(".agents/hooks.json")).toBe(before);
 });
 
@@ -50,6 +50,19 @@ test("[spec] your own files and settings survive; force replaces agents but neve
   expect(scaffold(dir, { force: true }).replaced).toEqual([".agents/agents/scribe.md"]);
   expect(read(".agents/agents/scribe.md")).toContain("# scribe");
   expect(read(".agents/context/common.md")).toBe("facts");
+});
+
+test("[spec] the state folder is git-ignored: added to your .gitignore once, or a new one", () => {
+  expect(scaffold(dir).ignored).toBe(true);
+  expect(read(".gitignore")).toBe("# software factory runtime state\n.foundary/\n");
+
+  writeFileSync(join(dir, ".gitignore"), "node_modules\r\ndist"); // yours, with CRLF and no final newline
+  expect(scaffold(dir).ignored).toBe(true);
+  expect(read(".gitignore")).toBe("node_modules\r\ndist\r\n\r\n# software factory runtime state\r\n.foundary/\r\n");
+  expect(scaffold(dir).ignored).toBe(false);
+
+  writeFileSync(join(dir, ".gitignore"), "/.foundary\n"); // already there, spelled differently
+  expect(scaffold(dir).ignored).toBe(false);
 });
 
 test("a settings file that is not valid JSON is reported, not overwritten", () => {

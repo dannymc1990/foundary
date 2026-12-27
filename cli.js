@@ -587,16 +587,11 @@ async function init() {
   // agents, skills, shared context and the hooks of both harnesses
   const kit = scaffold(root, { force: has("force") });
   for (const f of [...kit.created.map((f) => `created ${f}`), ...kit.replaced.map((f) => `replaced ${f}`), ...kit.hooks]) say(f);
+  if (kit.ignored) say(`.gitignore: ${STATE_DIR}/`);
   if (kit.differ.length) say(`kept your version of: ${kit.differ.join(", ")} (--force replaces them)`);
 
-  // state dir + gitignore
-  mkdirSync(join(root, STATE_DIR), { recursive: true });
-  const gi = join(root, ".gitignore");
-  const giText = existsSync(gi) ? readFileSync(gi, "utf8") : "";
-  if (!giText.split(/\r?\n/).includes(`${STATE_DIR}/`)) {
-    writeFileSync(gi, `${giText.trimEnd()}\n\n# software factory runtime state\n${STATE_DIR}/\n`);
-    say(`.gitignore: ${STATE_DIR}/`);
-  }
+  // state dir (scaffold put it in .gitignore)
+  stateDir();
 
   // package.json scripts
   const pjPath = join(root, "package.json");

@@ -1,5 +1,5 @@
 node_modules
-.factory/
+.foundary/
 .DS_Store
 *.tgz
 .claude/settings.local.json

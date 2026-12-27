@@ -57,9 +57,10 @@ node_modules/foundary/
   templates/         biome.template.json, CODE_STANDARDS.md, context, CI
 ```
 
-Runtime state lives in `.factory/` at the root of the repository the factory is set up in (git-ignored):
+Runtime state lives in `.foundary/` at the root of the repository the factory is set up in (git-ignored):
 tickets, events, snapshots, reports, answer cache, locks. The factory's code stays in `node_modules/foundary/`.
-Set `FACTORY_STATE` to an absolute path to keep the state somewhere else.
+Set `FACTORY_STATE` to an absolute path to keep the state somewhere else. Before it was called `.foundary/`
+it was `.factory/`; an old folder is moved by the first command run while no loop or dashboard uses it.
 
 ---
 
@@ -234,7 +235,7 @@ WantedBy=default.target
 If you'd rather run on a schedule, `bun foundary run --once` from cron does one full cycle and
 exits.
 
-Only one loop runs per clone (`.factory/loop.pid`). On restart, tickets that were claimed go
+Only one loop runs per clone (`.foundary/loop.pid`). On restart, tickets that were claimed go
 back to open.
 
 ### What a cycle does
@@ -260,7 +261,7 @@ back to open.
 - **Use the app**, then add what you want: `bun foundary add "Let users export orders as CSV" --note "finance asked; monthly is enough"`.
   Add `--accept "…"` (repeatable) and `--area` to skip the foreman for small, clear things.
 - **Blocked** tickets end with one question. Answer with `bun foundary note <id> "answer"`, then `bun foundary retry <id>`.
-- Weekly: read `.factory/reports/<date>.md`, especially **Proposals for you**.
+- Weekly: read `.foundary/reports/<date>.md`, especially **Proposals for you**.
 
 ### The dashboard
 
@@ -274,11 +275,11 @@ open after you stop the loop from it and you can start another cycle there. Ctrl
 (or closing its terminal) closes the dashboard too, once the loop exits; one started with `bun foundary ui`
 is left alone. Close it by hand with `bun foundary ui --stop`. A running dashboard is replaced when the
 factory's code or `factory.config.js` changes. To keep `run` from starting it, pass `--no-ui` or set `ui: { auto: false }`
-in `factory.config.js` (`ui.port` changes the port it tries first). Its output goes to `.factory/ui.log`.
+in `factory.config.js` (`ui.port` changes the port it tries first). Its output goes to `.foundary/ui.log`.
 
 **Launch app** opens `ui.appUrl`. It is greyed out until something answers there, checked every few seconds.
 
-- **Live**: each running agent with its log as it works (`.factory/runs/`), and an activity feed.
+- **Live**: each running agent with its log as it works (`.foundary/runs/`), and an activity feed.
 - **Backlog**: open tickets in dispatch order. Drag a row to place it, or change its priority. The
   rule (`node_modules/foundary/lib/order.js`): tickets you placed keep their order; any other ticket goes just
   before the first placed ticket with a lower priority, or to the end. Changing a ticket's priority

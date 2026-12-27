@@ -3,6 +3,7 @@
 // skills and hooks to the project; `bun foundary init` wires up the rest. Never fails the install.
 import { git } from "./lib/git";
 import { PACKAGE_DIR, scaffold, skipReason } from "./lib/scaffold";
+import { STATE_DIR } from "./lib/util";
 
 try {
   // INIT_CWD: where the install was started. Without it, the folder that holds node_modules.
@@ -12,6 +13,7 @@ try {
   else {
     const r = scaffold(project);
     console.log(`foundary: ${r.created.length} agent and skill files added. Next: bun foundary init`);
+    if (r.ignored) console.log(`foundary: ${STATE_DIR}/ added to .gitignore`);
     if (r.differ.length) console.log(`foundary: kept your version of ${r.differ.length} file(s); \`bun foundary init --force\` replaces them`);
   }
 } catch (e) {
