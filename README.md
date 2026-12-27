@@ -56,3 +56,7 @@ Nothing is added in CI, in git worktrees, or with `FOUNDARY_SKIP_POSTINSTALL=1`.
 ## Develop
 
 `bun install`, then `bun run test`.
+
+## License
+
+[MIT](LICENSE)

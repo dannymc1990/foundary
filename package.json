@@ -1,6 +1,7 @@
 {
   "name": "foundary",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "A software factory for your repo: agents that sense, plan, build and verify tickets, with the skills, hooks, gate and dashboard they need.",
   "type": "module",
   "repository": {
