@@ -223,8 +223,8 @@ Find the existing standards (`standards.doc` in the config, `AGENTS.md`, `CLAUDE
   adapted to what this repo really does (naming, layering, error handling, test layout). Mark
   anything you inferred rather than read as "(inferred — confirm)".
 
-Then the mechanical side. Make sure a linter and formatter are configured; if there are none, use
-the Biome template. Record the current baseline error counts in your report. **Don't mass-fix or
+Then the mechanical side. Make sure a linter and formatter are configured; if there are none, set
+one up with `bun factory init --linter <biome|eslint|oxlint>`. Record the current baseline error counts in your report. **Don't mass-fix or
 reformat the repo.** The gate checks only changed files, so standards ratchet in as code is touched.
 
 ## 8. Tune factory.config.js
@@ -233,8 +233,8 @@ reformat the repo.** The gate checks only changed files, so standards ratchet in
   anything cheap that shows health (build, bundle size).
 - `snapshot.screens` — if there is a web UI: the dev command, base URL and 3–8 key paths. Leave it
   `null` if Playwright isn't installed, and say so.
-- `gate.lint`, `gate.typecheck`, `tests.cmd`, `tests.globs` to match the repo (Vitest, Jest,
-  ESLint instead of Biome, and so on).
+- `linter` (`biome`, `eslint`, `oxlint` or `none`), or `gate.lint` and `standards.fileCheck` for any
+  other linter; `gate.typecheck`, `tests.cmd`, `tests.globs` to match the repo (Vitest, Jest, and so on).
 - `roadmap.file` — `"docs/ROADMAP.md"` (leave `auto: false`; the human turns it on after reviewing)
 - `worktreeSetup` — what a fresh checkout needs (`bun install --frozen-lockfile`, codegen).
 - `gate.protectedPaths` — add generated or vendored paths workers must never edit.

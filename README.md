@@ -10,7 +10,6 @@ Needs [Bun](https://bun.sh) and git. Run it at the root of the repository:
 
 ```
 bun add --trust git+ssh://git@github.com/dannymc1990/foundary.git
-bun add -d @biomejs/biome typescript      # what the gate runs by default
 bun factory init
 ```
 
@@ -21,7 +20,14 @@ bun factory init
 | Step | Adds |
 | --- | --- |
 | install | `.agents/agents`, `.agents/skills`, `.agents/context`, `.agents/hooks.json`, `.claude/agents`, `.claude/skills`, hooks in `.claude/settings.json` |
-| `bun factory init` | the above if missing, plus `factory.config.js`, `biome.json`, `docs/`, the atlas folders, the `atlas` and `gate` scripts, `.gitignore` entry and a pre-commit hook for the factory's own agents |
+| `bun factory init` | the above if missing, plus `factory.config.js`, the linter you pick and its config, `docs/`, the atlas folders, the `atlas` and `gate` scripts, `.gitignore` entry and a pre-commit hook for the factory's own agents |
+
+### Linter
+
+`bun factory init` asks which linter to use: Biome, ESLint, Oxlint or none. It starts on the one your repo
+already has, installs the one you pick, and adds a starter config if you have none. It runs in the gate and
+after each edit. Change it with `bun factory init --linter`, or skip the menu with `--linter <name>`.
+TypeScript is checked when the repo has a `tsconfig.json`.
 
 ### Update
 

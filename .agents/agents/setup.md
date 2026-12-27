@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Use once in a NEW (empty or near-empty) repository to set it up for the software factory from day one — Bun + TypeScript project, Biome, test layout with [spec] tests, docs map, standards, atlas skeleton, a scribe adapted to this project, factory config and the first feature tickets. Ask for "the setup agent" in your coding agent; it asks you a few questions first.
+description: Use once in a NEW (empty or near-empty) repository to set it up for the software factory from day one — Bun + TypeScript project, linter, test layout with [spec] tests, docs map, standards, atlas skeleton, a scribe adapted to this project, factory config and the first feature tickets. Ask for "the setup agent" in your coding agent; it asks you a few questions first.
 model: inherit
 tier: balanced
 capabilities:
@@ -33,29 +33,30 @@ You are usually run interactively. Ask the human, in one message:
 1. What is the app, in two sentences? Who uses it?
 2. Stack: web UI? API? both? Any framework already chosen (e.g. Hono, Elysia, React, Svelte)?
 3. Monorepo with apps and shared packages, or a single package?
-4. Their name or handle, for the scribe's reports.
+4. Which linter: Biome, ESLint, Oxlint or none?
+5. Their name or handle, for the scribe's reports.
 
 If you're run headlessly or they don't answer, assume a Bun + TypeScript monorepo with `apps/` and
-`packages/`, say so, and continue.
+`packages/`, linted with Biome, say so, and continue.
 
 ## 2. Project skeleton
 
 - `git init` if needed, with `main` as the default branch.
 - `bun init` (or a workspace `package.json` with `"workspaces": ["apps/*", "packages/*"]`).
 - `tsconfig.json` with `strict: true`.
-- Dev dependencies: `@biomejs/biome`, `typescript`, `@types/bun`.
+- Dev dependencies: `typescript`, `@types/bun`.
 - One tiny vertical slice per tier — e.g. a health route in the API and a page in the web app —
   each with one `[spec]` test, so the layout, imports and test runner are proven to work.
 
 ## 3. Wire the factory
 
-Run `bun node_modules/foundary/cli.js init`. It creates the config, hooks, scripts, atlas skeleton, FAQ index,
-Biome config, standards doc and git pre-commit hook. Then:
+Run `bun node_modules/foundary/cli.js init --linter <biome|eslint|oxlint|none>`. It installs the linter and creates the config, hooks, scripts, atlas skeleton, FAQ index,
+linter config, standards doc and git pre-commit hook. Then:
 
 - **Tiers.** Set `atlas.tiers` in `factory.config.js` to match the layout (`api`, `web`, `shared`,
   for example) and create the folders.
 - **Standards.** Edit the standards doc to fit the chosen stack: layering, naming, error handling,
-  where tests go. Keep the testing rules as they are. Mechanical rules belong in `biome.json`, not
+  where tests go. Keep the testing rules as they are. Mechanical rules belong in the linter's config, not
   prose.
 - **Docs map.** Create `docs/README.md` listing the docs that exist (standards and FAQ at first).
 - **Shared context.** Fill `.agents/context/common.md` with the commands and the layout map.

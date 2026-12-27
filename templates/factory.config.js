@@ -3,6 +3,11 @@
 export default {
   mainBranch: "main",
 
+  // "biome", "eslint", "oxlint" or "none". Runs in the gate, after each edit and in snapshots.
+  // Change it with `bun factory init --linter`, which also installs it. For any other linter, set
+  // gate.lint ({files}), standards.fileCheck and standards.fileFix ({file}) to its commands.
+  linter: "none",
+
   // How many general workers run at once. Start with 2 and watch the report before raising it.
   workers: 2,
 
@@ -21,18 +26,13 @@ export default {
   snapshot: {
     everyMerged: 3, // re-sense after this many merges…
     everyMinutes: 120, // …or this long
-    steps: [
-      { name: "tests", cmd: "bun test 2>&1 | tail -n 150" },
-      { name: "lint", cmd: "bunx biome check . --reporter=github 2>&1 | tail -n 150" },
-      { name: "typecheck", cmd: "bunx tsc --noEmit 2>&1 | tail -n 150" },
-    ],
+    // steps: [{ name: "tests", cmd: "bun test 2>&1 | tail -n 150" }], // default: tests, lint and typecheck
     // Screenshots + console errors for the UX sensor (needs `bun add -d playwright`).
     screens: null,
     // screens: { startCmd: "bun run dev", baseUrl: "http://localhost:3000", paths: ["/", "/login"], readyTimeoutMs: 60000 },
   },
 
   gate: {
-    lint: "bunx biome check --reporter=github --no-errors-on-unmatched {files}",
     typecheck: "bunx tsc --noEmit",
     testBudget: 5,
     strictScope: false,

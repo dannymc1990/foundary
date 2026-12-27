@@ -74,8 +74,8 @@ Set `FACTORY_STATE` to an absolute path to keep the state somewhere else.
     `agy -p --output-format stream-json --agent <name>`.
   - **Custom CLI**: any other exe listed under Settings → Harnesses; its assignment's args take `{agent}`,
     `{agentFile}`, `{model}`, `{cwd}` and `{resume}`.
-- **Biome** (`bun add -d @biomejs/biome`). Other linters work: change the commands in
-  `factory.config.js`.
+- **A linter** (optional): `init` lets you pick Biome, ESLint, Oxlint or none, and installs it. Any other: set `gate.lint`
+  and `standards.fileCheck` in `factory.config.js`.
 - Optional: **Playwright** for screenshots (`bun add -d playwright && bunx playwright install chromium`).
 
 ---
@@ -85,10 +85,11 @@ Set `FACTORY_STATE` to an absolute path to keep the state somewhere else.
 1. **Install the package** in the repo root: `bun add --trust git+ssh://git@github.com/dannymc1990/foundary.git`.
    It adds the agents and skills to `.agents/` and `.claude/`, and keeps any you already have.
    Without `--trust` Bun blocks the install script and the next step adds them.
-2. **Wire it:** `bun factory init`
+2. **Wire it:** `bun factory init`, and pick a linter in the menu (`--linter <name>` skips the menu; run
+   `bun factory init --linter` later to change it).
    This adds the `atlas` and `gate` scripts (`bun factory` is the package's bin), `factory.config.js`, the hooks in
    `.agents/hooks.json` and `.claude/settings.json`, the git pre-commit gate, `.agents/context/common.md`, the atlas
-   folders and the FAQ index. It also adds `biome.json` and a standards doc, but only if you
+   folders and the FAQ index. It also adds a config for the linter and a standards doc, but only if you
    don't have them.
 3. **Point the config at your repo** (`factory.config.js`): `mainBranch`, `atlas.tiers` (must
    match your scribe's tier folders), and `standards.doc` (default `docs/CODE_STANDARDS.md`).
@@ -110,8 +111,8 @@ Set `FACTORY_STATE` to an absolute path to keep the state somewhere else.
 ## Install: new repo (use **setup**)
 
 1. `git init`, `bun init -y`, `bun add --trust git+ssh://git@github.com/dannymc1990/foundary.git`.
-2. Open your coding agent (`claude` or `agy`) in the repo and say *"use the setup agent"*. It asks four questions (what the
-   app is, stack, monorepo or not, your name), then builds the skeleton with one proven slice
+2. Open your coding agent (`claude` or `agy`) in the repo and say *"use the setup agent"*. It asks five questions (what the
+   app is, stack, monorepo or not, linter, your name), then builds the skeleton with one proven slice
    per tier, runs `init`, writes standards and the docs map, **adapts the scribe** to this
    project, verifies gate/tests/snapshot, briefs the scribe on the slice, and adds your first
    feature tickets.
@@ -154,7 +155,7 @@ next, and the same rules apply to you and to the agents.
 
 Three rules keep this honest:
 
-- **Mechanical beats prose.** If a rule can be checked, put it in `biome.json` or the gate and
+- **Mechanical beats prose.** If a rule can be checked, put it in the linter's config or the gate and
   delete it from the standards doc. Prose standards are for judgement only. When the monitor
   sees the same gate failure repeatedly, it proposes turning it into a rule.
 - **Agents can't weaken their own rules.** Lint config, test config, docs and the factory are
