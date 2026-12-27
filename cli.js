@@ -2,12 +2,14 @@
 // bun factory <command>   — see `bun factory help`
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, chmodSync } from "node:fs";
 import { join } from "node:path";
-import { loadConfig, resolveHarness, ticketAgent, ticketHarness } from "./lib/config";
+import { baseConfig, defaults, loadConfig, merge, normalizeHarness, resolveHarness, ticketAgent, ticketHarness } from "./lib/config";
 import { runAgent, setQuiet } from "./lib/runner";
 import { formatGate, runGate } from "./lib/gate";
 import { git } from "./lib/git";
-import { detectLinter, LINTERS, linterName, linterSetup, writeLinter } from "./lib/linters";
-import { select } from "./lib/menu";
+import { LINTERS, linterName, linterSetup, writeLinter } from "./lib/linters";
+import { openTerminal, select } from "./lib/menu";
+import { PROPERTIES, renderConfig } from "./lib/properties";
+import { askProperties, initialValues, LITE } from "./lib/wizard";
 import { listFiles } from "./lib/impact";
 import { accept, loop, monitor, reject, sense, sync, triage, work } from "./lib/loop";
 import { spentToday } from "./lib/metrics";
@@ -70,10 +72,11 @@ Pieces of the loop (run by \`run\`, available by hand)
   merge-scribe              merge the scribe's atlas/doc commits into main
 
 Setup
-  init [--force] [--linter [biome|eslint|oxlint|none]]
-                            wire agents, skills, scripts, hooks, state dirs and templates into this repo;
-                            --force replaces agents and skills you have with this version's;
-                            asks which linter to use the first time, --linter asks again or sets it
+  init [--lite] [--linter [biome|eslint|oxlint|none]] [--force]
+                            write factory.config.js and wire agents, skills, scripts, hooks and state dirs into
+                            this repo. Asks about every option, starting on its default; --lite only asks the
+                            app name and main branch. --linter shows just the linter menu, or sets one.
+                            --force replaces agents and skills you have with this version's
   discover                  (existing repo) map it and fill the atlas — headless discover agent
 `;
 
@@ -96,7 +99,7 @@ function positional() {
   const out = [];
   for (let i = 0; i < rest.length; i++) {
     if (rest[i].startsWith("--")) {
-      if (!["once", "no-ui", "quiet", "human","staged", "no-agent", "dry-run", "bullets", "fresh", "force"].includes(rest[i].slice(2))) i++;
+      if (!["once", "no-ui", "quiet", "human","staged", "no-agent", "dry-run", "bullets", "fresh", "force", "lite"].includes(rest[i].slice(2))) i++;
       continue;
     }
     out.push(rest[i]);
@@ -481,26 +484,70 @@ switch (cmd) {
     console.log(HELP);
 }
 
-/** The linter to set, or undefined to leave factory.config.js as it is. Asks when it can. */
-async function chooseLinter(root) {
+function cancelled() {
+  console.log("Cancelled, nothing changed.");
+  process.exit(130);
+}
+
+/** Run `ask` with the terminal open for single key presses. */
+async function withTerminal(ask) {
+  const term = openTerminal();
+  try {
+    return await ask(term);
+  } finally {
+    term.close();
+  }
+}
+
+/**
+ * What init should write, asked before anything is: { values } for a whole factory.config.js,
+ * { linter } to change only that in the one there is, or {} to leave it alone.
+ */
+async function chooseConfig(root) {
+  const file = join(root, "factory.config.js");
+  const exists = existsSync(file);
+  const canAsk = process.stdin.isTTY && process.stdout.isTTY && !process.env.FACTORY_ROLE;
   const flag = opt("linter");
-  if (flag && !flag.startsWith("--")) return linterName(flag) ?? "none";
-  const configured = existsSync(join(root, "factory.config.js"));
-  if (configured && !has("linter")) return undefined;
-  const found = detectLinter(root);
-  if (!process.stdin.isTTY || !process.stdout.isTTY || process.env.FACTORY_ROLE) {
-    if (has("linter")) throw new Error("no terminal to ask in: pass --linter biome, eslint, oxlint or none");
-    console.log(`No terminal to ask in: linter ${found ? `${found}, found in this repo` : "none"}. Change it with --linter <name>.`);
-    return found ?? "none";
+  const linter = flag && !flag.startsWith("--") ? (linterName(flag) ?? "none") : null;
+
+  if (exists && has("linter")) {
+    if (linter) return { linter };
+    if (!canAsk) throw new Error("no terminal to ask in: pass --linter biome, eslint, oxlint or none");
+    const s = PROPERTIES.find((p) => p.key === "linter");
+    const r = await withTerminal((t) =>
+      select(t, { title: "Which linter should the factory use?", options: s.options.map((o) => ({ value: o, label: LINTERS[o]?.label ?? "None", hint: s.hints[o] })), initial: cfg.linter ?? "none" }),
+    );
+    return r.value ? { linter: r.value } : cancelled();
   }
-  const options = Object.entries(LINTERS).map(([value, l]) => ({ value, label: l.label, hint: `${l.hint}${value === found ? "  (found in this repo)" : ""}` }));
-  options.push({ value: "none", label: "None", hint: "no lint checks" });
-  const picked = await select("Which linter should the factory use?", options, configured ? (cfg.linter ?? "none") : (found ?? "biome"));
-  if (picked === undefined) {
-    console.log("Cancelled, nothing changed.");
-    process.exit(130);
+
+  let values = initialValues(root, git, canAsk ? "biome" : "none");
+  if (exists) {
+    if (!canAsk) return {};
+    const r = await withTerminal((t) =>
+      select(t, {
+        title: "This repo already has a factory.config.js.",
+        options: [
+          { value: "keep", label: "Keep it", hint: "only add what is missing around it" },
+          { value: "edit", label: "Go through it again", hint: "starts on its current values; rewrites the file, without your own comments" },
+        ],
+        initial: "keep",
+      }),
+    );
+    if (r.action) cancelled();
+    if (r.value === "keep") return {};
+    const own = normalizeHarness((await import(file)).default ?? {});
+    // e.g. a function or an environment variable read in the file: writing it out would freeze or lose it
+    if (/process\.env|Bun\.env|^import\s|=>|\bfunction\b/m.test(readFileSync(file, "utf8").replace(/\/\/.*|"(?:[^"\\]|\\.)*"/g, "")))
+      throw new Error("factory.config.js contains code, which init can't write back. Edit it by hand, or move it away and run init again.");
+    values = merge(defaults, own);
+    values.linter = own.linter ?? "none";
   }
-  return picked;
+  if (linter) values.linter = linter;
+  if (canAsk) {
+    const keys = [...LITE, ...(has("lite") ? [] : PROPERTIES.map((p) => p.key).filter((k) => !LITE.includes(k) && !(linter && k === "linter")))];
+    values = (await withTerminal((t) => askProperties(t, values, keys))) ?? cancelled();
+  } else console.log(`No terminal to ask in: using the defaults, linter ${values.linter}.`);
+  return { values, linter: values.linter };
 }
 
 /** Install the linter and give the repo a starter config when it has none. */
@@ -520,7 +567,8 @@ function setUpLinter(root, name, say) {
 
 async function init() {
   const root = repoRoot();
-  const linter = await chooseLinter(root); // first: cancelling must leave the repo untouched
+  const { values, linter } = await chooseConfig(root); // first: cancelling must leave the repo untouched
+  const conf = values ? baseConfig(values) : cfg;
   const say = (s) => console.log(`  ${s}`);
   console.log("Wiring the factory into", root);
 
@@ -562,22 +610,21 @@ async function init() {
     say(`created ${to}`);
   };
   const configFile = join(root, "factory.config.js");
-  if (!existsSync(configFile)) {
-    copy("factory.config.js", "factory.config.js");
-    if (!existsSync(join(root, "tsconfig.json")))
-      writeFileSync(configFile, readFileSync(configFile, "utf8").replace('typecheck: "bunx tsc --noEmit"', 'typecheck: null, // no tsconfig.json; else "bunx tsc --noEmit"'));
-  }
+  if (values) {
+    const had = existsSync(configFile);
+    writeFileSync(configFile, renderConfig(values));
+    say(`${had ? "rewrote" : "created"} factory.config.js`);
+  } else if (linter && !writeLinter(configFile, linter)) say(`WARNING: could not set the linter in factory.config.js; add this line to it: linter: "${linter}",`);
   if (linter) {
-    if (writeLinter(configFile, linter)) say(`linter: ${linter}`);
-    else say(`WARNING: could not set the linter in factory.config.js; add this line to it: linter: "${linter}",`);
+    say(`linter: ${linter}`);
     if (/^\s*lint:\s*["'`]/m.test(readFileSync(configFile, "utf8"))) say("NOTE: factory.config.js also sets gate.lint; that command wins over `linter`");
     setUpLinter(root, linter, say);
   }
-  if (!existsSync(join(root, cfg.standards.doc))) copy("CODE_STANDARDS.md", cfg.standards.doc);
+  if (!existsSync(join(root, conf.standards.doc))) copy("CODE_STANDARDS.md", conf.standards.doc);
 
   // atlas + faq skeleton for the scribe
-  const atlas = join(root, cfg.atlas.dir);
-  for (const tier of cfg.atlas.tiers) mkdirSync(join(atlas, tier), { recursive: true });
+  const atlas = join(root, conf.atlas.dir);
+  for (const tier of conf.atlas.tiers) mkdirSync(join(atlas, tier), { recursive: true });
   if (!existsSync(join(atlas, "stamps.json"))) writeFileSync(join(atlas, "stamps.json"), "{}\n");
   if (!existsSync(join(atlas, "README.md")))
     run(["bun", join(PACKAGE_DIR, "atlas.js"), "index"], { cwd: root });
@@ -607,19 +654,19 @@ async function init() {
   }
 
   // tool checks
-  if (existsSync(join(root, "tsconfig.json")) && cfg.gate.typecheck?.includes("tsc") && !existsSync(join(root, "node_modules", "typescript")))
+  if (existsSync(join(root, "tsconfig.json")) && conf.gate.typecheck?.includes("tsc") && !existsSync(join(root, "node_modules", "typescript")))
     say("WARNING: the gate runs tsc, which is not installed: bun add -d typescript, or set gate.typecheck to null in factory.config.js");
   if (!Bun.which("git")) say("WARNING: git not found on PATH");
-  for (const { name, exe } of cfg.harness.harnesses ?? []) {
+  for (const { name, exe } of conf.harness.harnesses ?? []) {
     const bin = exe.replace(/^["']|["']$/g, "");
     const found = /[\\/]/.test(bin) ? existsSync(bin) : Bun.which(bin);
     if (!found) say(`WARNING: harness ${name} (${bin}) not found`);
   }
   const hasScribe =
-    existsSync(join(root, cfg.harness.agentsDir, "scribe.md")) ||
+    existsSync(join(root, conf.harness.agentsDir, "scribe.md")) ||
     existsSync(join(root, ".claude", "agents", "scribe.md"));
   if (!hasScribe)
-    say(`WARNING: ${cfg.harness.agentsDir}/scribe.md is missing — the scribe answers every question`);
+    say(`WARNING: ${conf.harness.agentsDir}/scribe.md is missing — the scribe answers every question`);
   console.log(
     "\nNext: commit these files, then `bun factory discover` (existing repo) or ask the setup agent (new repo).",
   );

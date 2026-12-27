@@ -18,6 +18,7 @@
     "atlas.js",
     "cli.js",
     "hooks",
+    "index.d.ts",
     "lib",
     "postinstall.js",
     "templates",
@@ -25,12 +26,14 @@
   ],
   "scripts": {
     "postinstall": "bun ./postinstall.js",
-    "test": "bun test ./test"
+    "test": "bun test ./test",
+    "types": "bun lib/properties.js"
   },
   "engines": {
     "bun": ">=1.1"
   },
   "dependencies": {
     "playwright": "^1.66.0"
-  }
+  },
+  "types": "./index.d.ts"
 }

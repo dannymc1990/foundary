@@ -4,10 +4,10 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { baseConfig } from "../lib/config";
+import { baseConfig, defaults } from "../lib/config";
 import { failureReasons } from "../lib/gate";
 import { detectLinter, LINTERS, linterSetup, writeLinter } from "../lib/linters";
-import { pressKeys } from "../lib/menu";
+import { renderConfig } from "../lib/properties";
 
 const TEMPLATES = join(import.meta.dir, "..", "templates");
 let dir;
@@ -19,15 +19,6 @@ const put = (f, text = "") => {
   mkdirSync(join(dir, f, ".."), { recursive: true });
   writeFileSync(join(dir, f), text);
 };
-
-test("[spec] arrows move and wrap, Enter picks, Esc and Ctrl-C cancel", () => {
-  expect(pressKeys(0, 4, "\x1b[B")).toEqual({ index: 1, done: null });
-  expect(pressKeys(0, 4, "\x1b[A")).toEqual({ index: 3, done: null });
-  expect(pressKeys(0, 4, "\x1b[B\x1b[B\r")).toEqual({ index: 2, done: "ok" }); // typed ahead
-  expect(pressKeys(2, 4, "\x1b").done).toBe("cancel");
-  expect(pressKeys(2, 4, "\x03").done).toBe("cancel");
-  expect(pressKeys(0, 4, "9x")).toEqual({ index: 0, done: null });
-});
 
 test("[spec] the linter a repo already uses is found: a config file first, then a dependency", () => {
   expect(detectLinter(dir)).toBeNull();
@@ -51,12 +42,14 @@ test("[spec] the linter drives the gate, the edit hook and the snapshot; none ru
 
 test("a command set in the config wins over the linter's, and an unknown linter is refused", () => {
   expect(baseConfig({ linter: "biome", gate: { lint: "mine {files}" } }).gate.lint).toBe("mine {files}");
+  expect(baseConfig({ linter: "biome", standards: { fileFix: "" } }).standards.fileFix).toBe(""); // turned off
+  expect(baseConfig({ linter: "biome", gate: { lint: null } }).gate.lint).toContain("biome"); // as init writes it
   expect(() => baseConfig({ linter: "jslint" })).toThrow('unknown linter "jslint"');
 });
 
 test("[spec] changing the linter keeps the rest of factory.config.js", () => {
   const file = join(dir, "factory.config.js");
-  const template = readFileSync(join(TEMPLATES, "factory.config.js"), "utf8");
+  const template = renderConfig({ ...defaults, linter: "none" });
   writeFileSync(file, template);
   expect(writeLinter(file, "oxlint")).toBe(true);
   expect(readFileSync(file, "utf8")).toBe(template.replace('linter: "none"', 'linter: "oxlint"'));

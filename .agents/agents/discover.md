@@ -32,8 +32,8 @@ worth mapping and to brief it well.
 
 ## 0. Read, don't write (yet)
 
-Read `factory.config.js` (or `node_modules/foundary/templates/factory.config.js` if the factory isn't wired
-yet) and `.agents/agents/scribe.md`, so you know the tiers, the atlas page format and what the
+Read `factory.config.js` (or `node_modules/foundary/index.d.ts`, which lists every option, if the factory isn't
+wired yet) and `.agents/agents/scribe.md`, so you know the tiers, the atlas page format and what the
 scribe expects in a briefing. **Write nothing until step 2 has passed.** If the roadmap gate
 aborts, the repository must be exactly as you found it, apart from the abort report.
 

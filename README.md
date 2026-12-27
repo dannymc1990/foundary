@@ -10,7 +10,7 @@ Needs [Bun](https://bun.sh) and git. Run it at the root of the repository:
 
 ```
 bun add --trust git+ssh://git@github.com/dannymc1990/foundary.git
-bun factory init
+bun factory init --lite
 ```
 
 `--trust` lets the install script run: Bun blocks those by default. Without it, `bun factory init` does the same job.
@@ -22,12 +22,18 @@ bun factory init
 | install | `.agents/agents`, `.agents/skills`, `.agents/context`, `.agents/hooks.json`, `.claude/agents`, `.claude/skills`, hooks in `.claude/settings.json` |
 | `bun factory init` | the above if missing, plus `factory.config.js`, the linter you pick and its config, `docs/`, the atlas folders, the `atlas` and `gate` scripts, `.gitignore` entry and a pre-commit hook for the factory's own agents |
 
-### Linter
+### Configure
 
-`bun factory init` asks which linter to use: Biome, ESLint, Oxlint or none. It starts on the one your repo
-already has, installs the one you pick, and adds a starter config if you have none. It runs in the gate and
-after each edit. Change it with `bun factory init --linter`, or skip the menu with `--linter <name>`.
-TypeScript is checked when the repo has a `tsconfig.json`.
+`bun factory init` writes `factory.config.js` with every option in it, each with a comment and a type your
+editor checks.
+
+- `bun factory init --lite` asks the app name and the main branch, and uses the defaults for the rest.
+- `bun factory init` asks those two, then goes through every option. Enter keeps the value shown, typing
+  replaces it, Tab edits it. Shift+Tab goes back, Ctrl-D keeps all the rest, Esc cancels without changes.
+
+Run it again to keep the file or go through its current values. The defaults fit the repo: its main branch,
+the linter it already has (else Biome), and a typecheck only with a `tsconfig.json`. The linter is installed,
+with a starter config if there is none; `bun factory init --linter` changes just that.
 
 ### Update
 

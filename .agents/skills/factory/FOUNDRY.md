@@ -54,7 +54,7 @@ node_modules/foundary/
   atlas.js           `bun run atlas stamp|check|index|list` (the scribe's atlas tool)
   hooks/             dual-protocol hooks (Claude Code & Antigravity): block protected edits/suppressions, lint every edit
   lib/               queue, loop, gate, test impact, scribe cache, snapshot, report, git, harness runner
-  templates/         factory.config.js, biome.template.json, CODE_STANDARDS.md, context, CI
+  templates/         biome.template.json, CODE_STANDARDS.md, context, CI
 ```
 
 Runtime state lives in `.factory/` at the root of the repository the factory is set up in (git-ignored):
@@ -74,7 +74,7 @@ Set `FACTORY_STATE` to an absolute path to keep the state somewhere else.
     `agy -p --output-format stream-json --agent <name>`.
   - **Custom CLI**: any other exe listed under Settings → Harnesses; its assignment's args take `{agent}`,
     `{agentFile}`, `{model}`, `{cwd}` and `{resume}`.
-- **A linter** (optional): `init` lets you pick Biome, ESLint, Oxlint or none, and installs it. Any other: set `gate.lint`
+- **A linter** (optional): `init` sets up Biome, ESLint, Oxlint or none, and installs it. Any other: set `gate.lint`
   and `standards.fileCheck` in `factory.config.js`.
 - Optional: **Playwright** for screenshots (`bun add -d playwright && bunx playwright install chromium`).
 
@@ -85,8 +85,9 @@ Set `FACTORY_STATE` to an absolute path to keep the state somewhere else.
 1. **Install the package** in the repo root: `bun add --trust git+ssh://git@github.com/dannymc1990/foundary.git`.
    It adds the agents and skills to `.agents/` and `.claude/`, and keeps any you already have.
    Without `--trust` Bun blocks the install script and the next step adds them.
-2. **Wire it:** `bun factory init`, and pick a linter in the menu (`--linter <name>` skips the menu; run
-   `bun factory init --linter` later to change it).
+2. **Wire it:** `bun factory init --lite` asks the app name and main branch and uses the defaults for the rest.
+   Without `--lite` it goes through every option, starting on its default. Both write `factory.config.js` with
+   every option in it. `bun factory init --linter` changes the linter later.
    This adds the `atlas` and `gate` scripts (`bun factory` is the package's bin), `factory.config.js`, the hooks in
    `.agents/hooks.json` and `.claude/settings.json`, the git pre-commit gate, `.agents/context/common.md`, the atlas
    folders and the FAQ index. It also adds a config for the linter and a standards doc, but only if you
