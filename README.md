@@ -9,11 +9,14 @@ hooks, gate and dashboard they need. The code stays in `node_modules/foundary/`;
 Needs [Bun](https://bun.sh) and git. Run it at the root of the repository:
 
 ```
-bun add --trust git+ssh://git@github.com/dannymc1990/foundary.git
+bun add --trust git+ssh://git@github.com:dannymc1990/foundary.git
 bun factory init --lite
 ```
 
 `--trust` lets the install script run: Bun blocks those by default. Without it, `bun factory init` does the same job.
+
+Keep the `:` after `github.com`: it makes Bun use your SSH key. With a `/` there, Bun switches to HTTPS and asks
+you to sign in. The first install may print a `fatal: … Port number` line before it goes on over SSH.
 
 > Don't use `bun add foundary`: that name on npm is a locked placeholder, not this package.
 
@@ -41,7 +44,7 @@ Remove it and add the commit you want. Bun can keep the old one if you only run 
 
 ```
 bun remove foundary
-bun add --trust "git+ssh://git@github.com/dannymc1990/foundary.git#<commit>"
+bun add --trust "git+ssh://git@github.com:dannymc1990/foundary.git#<commit>"
 bun factory init --force
 ```
 
