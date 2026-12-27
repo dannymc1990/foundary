@@ -99,7 +99,11 @@ Set `FACTORY_STATE` to an absolute path to keep the state somewhere else.
 5. **Commit**, then run discovery. Either:
    - interactively (recommended the first time, so you can watch): open your coding agent (`claude` or `agy`) in the repo and
      say *"use the discover agent"*, or
-   - headless: `bun foundary discover`.
+   - headless: `bun foundary discover`, or **Discover…** on the dashboard (stop the loop first).
+
+   Discover ticks off its steps in `.agents/discovery-checklist.md`. If it is interrupted, run it again and it
+   continues from the first open step; `--fresh` starts over and `--status` says how far it got. Without
+   that file discover counts as not done, so commit it with the rest.
 
    Discover maps subsystems by churn, briefs one scribe per tier in parallel to write and stamp
    atlas pages, seeds `.agents/context/common.md`, aligns the standards with what the code
@@ -269,6 +273,8 @@ open after you stop the loop from it and you can start another cycle there. Ctrl
 is left alone. Close it by hand with `bun foundary ui --stop`. A running dashboard is replaced when the
 factory's code or `factory.config.js` changes. To keep `run` from starting it, pass `--no-ui` or set `ui: { auto: false }`
 in `factory.config.js` (`ui.port` changes the port). Its output goes to `.factory/ui.log`.
+
+**Launch app** opens `ui.appUrl`. It is greyed out until something answers there, checked every few seconds.
 
 - **Live**: each running agent with its log as it works (`.factory/runs/`), and an activity feed.
 - **Backlog**: open tickets in dispatch order. Drag a row to place it, or change its priority. The

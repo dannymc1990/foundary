@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, chmodSync }
 import { join } from "node:path";
 import { baseConfig, defaults, loadConfig, merge, normalizeHarness, resolveHarness, ticketAgent, ticketHarness } from "./lib/config";
 import { runAgent, setQuiet } from "./lib/runner";
+import { CHECKLIST, discoverPrompt, discoveryProgress, startChecklist } from "./lib/discovery";
 import { formatGate, runGate } from "./lib/gate";
 import { git } from "./lib/git";
 import { LINTERS, linterName, linterSetup, writeLinter } from "./lib/linters";
@@ -77,7 +78,10 @@ Setup
                             this repo. Asks about every option, starting on its default; --lite only asks the
                             app name and main branch. --linter shows just the linter menu, or sets one.
                             --force replaces agents and skills you have with this version's
-  discover                  (existing repo) map it and fill the atlas — headless discover agent
+  discover [--fresh] [--status]
+                            (existing repo) map it and fill the atlas — headless discover agent. Ticks off its
+                            steps in .agents/discovery-checklist.md and continues from there when run again;
+                            --fresh starts over, --status only says how far it got
 `;
 
 const cfg = await loadConfig();
@@ -464,15 +468,22 @@ switch (cmd) {
     break;
 
   case "discover": {
-    const r = await runAgent(
-      cfg,
-      "discover",
-      "Discover this repository and fill the atlas, following your instructions. Work autonomously; do not ask questions — record open questions in your final report.",
-      {
-        maxTurns: 300,
-      },
-    );
+    const fresh = has("fresh");
+    const p = has("status") ? discoveryProgress() : startChecklist({ fresh });
+    if (has("status") || has("checklist")) {
+      console.log(p.state === "none" ? "discover has not been run" : `discover: ${p.done} of ${p.total} steps done${p.next ? `, next: ${p.next}` : ""} (${CHECKLIST})`);
+      break;
+    }
+    if (p.state === "done") {
+      console.log(`discover is already done (${CHECKLIST}). Run \`bun foundary discover --fresh\` to do it again.`);
+      break;
+    }
+    if (p.done) console.log(`continuing discover: ${p.done} of ${p.total} steps done, next: ${p.next}`);
+    const r = await runAgent(cfg, "discover", discoverPrompt(p), { maxTurns: 300 });
     console.log(r.text || r.error);
+    const now = discoveryProgress();
+    if (now.state !== "done") console.log(`\ndiscover stopped with ${now.done} of ${now.total} steps done. Run \`bun foundary discover\` again to continue.`);
+    if (!r.ok || now.state !== "done") process.exitCode = 1;
     break;
   }
 

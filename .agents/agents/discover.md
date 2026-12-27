@@ -30,12 +30,31 @@ snapshots.
 You map; the **scribe writes the atlas**. Prose is the scribe's job. Your job is to know what is
 worth mapping and to brief it well.
 
+## The checklist
+
+`.agents/discovery-checklist.md` records how far discover has got, so an interrupted run can be
+continued. It has one line per numbered step below (1 to 9). If it doesn't exist, discover has never
+been run.
+
+- **First of all**, run `bun node_modules/foundary/cli.js discover --checklist`: it creates the file if
+  there is none and never overwrites one. Then read it.
+- **Tick a step (`[x]`) as soon as its result is on disk**, before starting the next. Never tick ahead,
+  and never batch the ticks at the end. Don't rename, add or remove steps.
+- For a step with many parts, add an indented line per part (`  - [ ] core/combat.md`) before you start
+  them, and tick each when it is done. The step itself is ticked last.
+- **Continuing:** skip the ticked steps and start at the first open one. You remember nothing of the
+  earlier run, so read what it left: `.factory/discovery.md`, `docs/ROADMAP.md`, `git status`. If
+  `.factory/discovery.md` is missing but step 4 is ticked, make the map again. The open step may be
+  half done: keep what is right and finish it.
+
 ## 0. Read, don't write (yet)
 
 Read `factory.config.js` (or `node_modules/foundary/index.d.ts`, which lists every option, if the factory isn't
 wired yet) and `.agents/agents/scribe.md`, so you know the tiers, the atlas page format and what the
 scribe expects in a briefing. **Write nothing until step 2 has passed.** If the roadmap gate
-aborts, the repository must be exactly as you found it, apart from the abort report.
+aborts, the repository must be exactly as you found it, apart from the abort report and the checklist.
+If `.factory/discovery-abort.md` is there from an earlier run, read it for the human's answers, and
+delete it once the gate passes.
 
 ## 1. Survey (cheaply)
 
@@ -114,8 +133,8 @@ You pass the gate only if **all** of these are true:
 
 If any condition fails, **abort**:
 
-- Write `.factory/discovery-abort.md`, creating the folder if needed. That file is the
-  only thing you write. Include:
+- Write `.factory/discovery-abort.md`, creating the folder if needed. Apart from
+  the checklist, where step 2 stays open, that file is the only thing you write. Include:
   - which condition(s) failed
   - the sources you found
   - your draft classification table (item · status · evidence · source)
@@ -185,6 +204,10 @@ Write the map to `.factory/discovery.md`. It's your working file and the scribes
 
 ## 5. Brief the scribes in parallel
 
+Add a line per page under this step in the checklist. When continuing, a page that exists and that
+`bun run atlas check` calls fresh is finished (stamping is a scribe's last action): tick it and brief
+scribes only for the rest.
+
 Call the `scribe` agent once per tier, in parallel (several subagent calls in one turn). Give each:
 
 - its tier folder, and the rule that it writes only pages in that folder
@@ -248,7 +271,7 @@ Verify by running `bun foundary gate` on a clean checkout (should pass with noth
 
 ## 9. Report
 
-End with a short report:
+Tick this last step, then end with a short report:
 
 - the roadmap: sources used, pending / done / needs-decision counts, doc-vs-code contradictions
   found, items dropped as obsolete, and the first five pending items

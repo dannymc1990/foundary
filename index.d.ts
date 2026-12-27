@@ -11,7 +11,7 @@ export interface FactoryConfig {
     port?: number;
     /** Also serve the dashboard to your network, for a phone. */
     lan?: boolean;
-    /** Where your app runs, for the dashboard's "Launch app" button. null: no button. */
+    /** Where your app runs, for the dashboard's "Launch app" button, which works while the app is running. null: no button. */
     appUrl?: string | null;
     /** Logo beside the name: a URL, or an image path from the repo root. null: the name's first letter. */
     appImage?: string | null;

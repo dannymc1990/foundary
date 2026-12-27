@@ -239,7 +239,7 @@
   function reportOps(before, now) {
     for (const [key, o] of Object.entries(now)) {
       if (o.state === "running" || before[key]?.state === o.state) continue;
-      const what = key.startsWith("accept:") ? `“${short(titleOf(key.slice(7)) ?? key.slice(7))}”` : "Setup";
+      const what = key.startsWith("accept:") ? `“${short(titleOf(key.slice(7)) ?? key.slice(7))}”` : key === "discover" ? "Discover" : "Setup";
       toast(`${what}: ${o.message ?? o.state}`, { error: o.state === "error" });
       // merged from its ticket page: move on to the next ticket waiting for review, if you are still there
       const id = key.startsWith("accept:") ? key.slice(7) : null;
@@ -412,9 +412,27 @@
         <button type="button" class="btn" data-act="stop"${off || L.state === "stopping" ? " disabled" : ""}>Stop</button>
         <button type="button" class="btn${off && !L.paused ? " primary" : ""}" data-act="cycle"${off && !L.cycle && !L.paused ? "" : " disabled"} title="${L.paused ? "Resume the loop first" : "Only available when the loop isn’t running"}">${L.cycle ? "Cycle starting…" : "Run one cycle"}</button>
         <button type="button" class="btn" data-act="monitor"${monitoring ? " disabled" : ""} title="Review gate failures and repeated questions now, and update the context workers start with">${monitoring ? "Monitor running…" : "Run monitor"}</button>
-        ${st.cfg.appUrl ? `<a class="btn primary" href="${esc(st.cfg.appUrl)}" target="_blank" rel="noopener" title="Open ${esc(st.cfg.appUrl)} in a new tab (ui.appUrl in factory.config.js)">Launch app ↗</a>` : ""}
+        ${discoverButton(st)}
+        ${launchButton(st.cfg)}
       </span>
     </section>${holdbar()}`;
+  }
+
+  /** Until discover has finished: starts it, or shows how far it got. Afterwards the command menu still has it. */
+  function discoverButton({ discovering, discovery: d }) {
+    if (d.state === "done" && !discovering) return "";
+    const at = d.state === "partial" ? ` ${d.done}/${d.total}` : "";
+    const title = d.next ? `Next step: ${d.next}` : "Not run yet: map this repo and fill the atlas and roadmap";
+    return `<button type="button" class="btn" data-act="discover-open" title="${esc(title)}">${discovering ? "Discovering" : d.state === "partial" ? "Continue discover" : "Discover…"}${at}</button>`;
+  }
+
+  /** Opens ui.appUrl; disabled while nothing answers there. */
+  function launchButton({ appUrl, appRunning }) {
+    if (!appUrl) return "";
+    const url = esc(appUrl);
+    return appRunning
+      ? `<a class="btn primary" href="${url}" target="_blank" rel="noopener" title="Open ${url} in a new tab (ui.appUrl in factory.config.js)">Launch app ↗</a>`
+      : `<button type="button" class="btn primary" disabled title="The app isn’t running: nothing answers at ${url}. Start it and this turns on by itself.">Launch app ↗</button>`;
   }
 
   /** Under the loop bar while too many tickets wait on the human: what is held and how to clear it. */
@@ -463,7 +481,7 @@
   function runLabel(r) {
     const t = byId(r.ticket);
     if (t) return { id: t.id.slice(0, 10), title: t.title, kind: t.kind, href: link(t.id), t };
-    const what = r.role === "sensor" ? "reading the latest snapshot" : r.agent === "monitor" ? "reviewing the report" : r.role === "scribe" ? "answering a question" : (r.ticket ?? "");
+    const what = r.role === "sensor" ? "reading the latest snapshot" : r.agent === "monitor" ? "reviewing the report" : r.agent === "discover" ? "mapping the repo" : r.role === "scribe" ? "answering a question" : (r.ticket ?? "");
     return { id: r.agent, title: what, kind: r.agent, href: "#/live" };
   }
 
@@ -1663,19 +1681,49 @@
     return `<div class="brand">${logo}<b>${esc(name)}</b></div>`;
   }
 
+  function openStart(mode) {
+    S.ui.startMode = mode;
+    go("#/start");
+  }
+
+  function startModes() {
+    return `<div class="mode" role="group" aria-label="Mode">${[["discovery", "Explore an idea"], ["discover", "Discover repo"], ["setup", "Setup"]]
+      .map(([k, l]) => `<button type="button" aria-pressed="${S.ui.startMode === k}" data-act="startmode" data-v="${k}">${l}</button>`)
+      .join("")}</div>`;
+  }
+
+  /** Run the discover agent on this repo: nothing to type, but say what it does before it starts. */
+  function pageDiscover() {
+    const st = S.state;
+    const d = st.discovery;
+    const start = { none: "Start discover", partial: d.done ? "Continue discover" : "Start discover", done: "Run it again" }[d.state];
+    const note = { none: "Not run yet", partial: `${d.done} of ${d.total} steps done. Continues from the first open one`, done: "Done. Running it again starts from the first step" }[d.state];
+    const blocked = !st.cfg.configured ? "Run `bun foundary init` first: there is no factory.config.js" : st.discovering ? "Discover is running" : st.loop.state !== "stopped" || st.loop.cycle ? "Stop the loop first: discover edits the checkout it merges into" : "";
+    return `<div class="start">${brand()}
+      <main><div class="inner">
+        <h1>Discover this repo</h1>
+        ${startModes()}
+        <form data-submit="discover"><div class="about">Reads the docs and the code, then writes the roadmap, the atlas, the shared ticket context and the code standards, and tunes factory.config.js. It works in your checkout, so commit first. It can take a while and starts several agents. If it is interrupted, run it again to continue.${
+          d.steps.length ? `<ul class="checks">${d.steps.map((s) => `<li class="${s.done ? "on" : ""}"><span aria-hidden="true">${s.done ? "✓" : "○"}</span>${esc(s.title)}${s.done ? '<span class="sr"> (done)</span>' : ""}</li>`).join("")}</ul>` : ""
+        }</div>
+          <div class="foot"><span>${esc(blocked || note)}</span>
+          <button type="submit" class="btn primary"${blocked ? " disabled" : ""}>${st.discovering ? "Discover running…" : start}</button></div></form>
+        <p class="skip"><a href="#/live">${st.discovering ? "Watch it on the Live page" : "Back to the dashboard"}</a></p>
+      </div></main></div>`;
+  }
+
   function pageStart() {
+    if (S.ui.startMode === "discover") return pageDiscover();
     const disc = S.ui.startMode === "discovery";
     const setupBlocked = !disc && S.state.cfg.configured;
     return `<div class="start">${brand()}
       <main><div class="inner">
         <h1>${disc ? "What should we explore?" : "Set up the factory"}</h1>
-        <div class="mode" role="group" aria-label="Mode">
-          <button type="button" aria-pressed="${disc}" data-act="startmode" data-v="discovery">Discovery</button>
-          <button type="button" aria-pressed="${!disc}" data-act="startmode" data-v="setup">Setup</button></div>
+        ${startModes()}
         <form data-submit="start"><label><span class="sr">Initial prompt</span>
           <textarea rows="5" id="start-prompt" data-draft="start:${S.ui.startMode}" data-enter="submit" placeholder="${disc ? "Describe the idea, problem or area of the app to look into…" : "Describe the repo, how it is built and tested, and how you want work merged…"}"${setupBlocked ? " disabled" : ""}>${esc(S.drafts[`start:${S.ui.startMode}`] ?? "")}</textarea></label>
           <div class="foot"><span>${disc ? "Goes to triage as a feature: the foreman explores the code and splits it into tickets" : setupBlocked ? "This repo is already set up: factory.config.js exists" : "The setup agent writes factory.config.js for you to review"}</span>
-          <button type="submit" class="btn primary"${setupBlocked ? " disabled" : ""}>${disc ? "Start discovery" : "Start setup"} <span class="k">${mod}↵</span></button></div></form>
+          <button type="submit" class="btn primary"${setupBlocked ? " disabled" : ""}>${disc ? "Explore idea" : "Start setup"} <span class="k">${mod}↵</span></button></div></form>
         ${tickets().length ? `<p class="skip"><a href="#/live">Back to the dashboard</a></p>` : ""}
       </div></main></div>`;
   }
@@ -1995,7 +2043,8 @@
     out.push({ group: "Loop", icon: "↻", label: "Run one cycle", note: L.paused ? "resume first" : L.state === "stopped" ? "" : "unavailable while running", off: L.state !== "stopped" || L.cycle || L.paused, run: () => post("loop/cycle") });
     out.push({ group: "Loop", icon: "◎", label: "Run monitor", note: "review gate failures and repeated questions now", off: L.monitor, run: () => post("loop/monitor") });
     out.push({ group: "Create", icon: "+", label: "New ticket", keys: ["C"], run: () => ({ modal: newTicketModal() }) });
-    out.push({ group: "Create", icon: "◇", label: "Start discovery…", run: () => go("#/start") });
+    out.push({ group: "Create", icon: "◇", label: "Explore an idea…", run: () => openStart("discovery") });
+    out.push({ group: "Loop", icon: "◇", label: "Discover this repo…", note: S.state.discovering ? "already running" : { none: "map it and fill the atlas", partial: `${S.state.discovery.done} of ${S.state.discovery.total} steps done`, done: "already done" }[S.state.discovery.state], off: S.state.discovering, run: () => openStart("discover") });
     out.push({ group: "Create", icon: "⇣", label: "Import next roadmap item", off: !S.state.roadmap.rows.some((r) => r.state === "queued"), run: importNext });
     for (const [id, label] of [["live", "Live"], ["backlog", "Backlog"], ["triage", "Triage"], ["review", "Review"], ["blocked", "Blocked"], ["board", "Board"], ["done", "Done"], ["graph", "Graph"], ["roadmap", "Roadmap"], ["reports", "Reports"], ["improvements", "Improvements"]])
       out.push({ group: "Go to", icon: "→", label, run: () => go(`#/${id}`) });
@@ -2347,6 +2396,7 @@
     stop: () => post("loop/stop"),
     cycle: async () => (await post("loop/cycle")) && toast("Running one cycle: sensing, triage, then tickets"),
     monitor: async () => (await post("loop/monitor")) && toast("Monitor run requested: it reviews the report and updates worker context"),
+    "discover-open": () => openStart("discover"),
     livetab: (el) => ((S.ui.liveTab = el.dataset.v), render()),
     "chat-suggest": (el) => {
       S.drafts["ask:new"] = el.dataset.v;
@@ -2804,6 +2854,11 @@
         toast(retry ? "Note added and sent back to work" : "Note added");
         loadDetail(id);
       }
+    } else if (f.dataset.submit === "discover") {
+      if (!(await post("discover", { fresh: S.state.discovery.state === "done" }))) return;
+      toast("Discover started: watch it here");
+      S.ui.liveTab = "agents";
+      go("#/live");
     } else if (f.dataset.submit === "start") {
       const mode = S.ui.startMode;
       const prompt = (S.drafts[`start:${mode}`] ?? "").trim();
