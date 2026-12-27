@@ -1,0 +1,2 @@
+- Run the factory CLI as `bun node_modules/foundary/cli.js <args>`.
+- `followups` entries must be objects, never plain strings, or they are rejected as "no title" and lost: `{ "title": "…", "kind": "bug|health|chore|docs", "priority": 1, "area": ["path/…"], "acceptance": ["observable outcome"], "notes": "…" }`. `title` and a non-empty `acceptance` are required.

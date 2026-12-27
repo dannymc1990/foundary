@@ -1,0 +1,36 @@
+{
+  "name": "foundary",
+  "version": "0.1.0",
+  "description": "A software factory for your repo: agents that sense, plan, build and verify tickets, with the skills, hooks, gate and dashboard they need.",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/dannymc1990/foundary.git"
+  },
+  "bin": {
+    "foundary": "./cli.js",
+    "factory": "./cli.js",
+    "atlas": "./atlas.js"
+  },
+  "files": [
+    ".agents",
+    ".claude",
+    "atlas.js",
+    "cli.js",
+    "hooks",
+    "lib",
+    "postinstall.js",
+    "templates",
+    "ui"
+  ],
+  "scripts": {
+    "postinstall": "bun ./postinstall.js",
+    "test": "bun test ./test"
+  },
+  "engines": {
+    "bun": ">=1.1"
+  },
+  "dependencies": {
+    "playwright": "^1.66.0"
+  }
+}
