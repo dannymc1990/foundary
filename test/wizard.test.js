@@ -1,4 +1,4 @@
-// `bun factory init`: the questions, how answers become typed values, and the file they end up in.
+// `bun foundary init`: the questions, how answers become typed values, and the file they end up in.
 // Run with: bun test ./test/wizard.test.js
 import { expect, test } from "bun:test";
 import { EventEmitter } from "node:events";

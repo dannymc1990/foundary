@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// bun factory <command>   — see `bun factory help`
+// bun foundary <command>   — see `bun foundary help`
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, chmodSync } from "node:fs";
 import { join } from "node:path";
 import { baseConfig, defaults, loadConfig, merge, normalizeHarness, resolveHarness, ticketAgent, ticketHarness } from "./lib/config";
@@ -23,7 +23,7 @@ import { PACKAGE_DIR, scaffold } from "./lib/scaffold";
 import { ensureUi, serveUi, stopRunUi, stopUi } from "./lib/ui";
 import { checkoutRoot, FACTORY_DIR, matchesAny, readJson, repoRoot, run, STATE_DIR, stateDir, writeJson } from "./lib/util";
 
-const HELP = `bun factory <command>
+const HELP = `bun foundary <command>
 
 Running
   run [--once] [--no-ui] [--quiet]
@@ -205,7 +205,7 @@ switch (cmd) {
   case "add": {
     const [title] = positional();
     if (!title) {
-      console.error('usage: bun factory add "<title>" [--kind …] [--accept "…"]…');
+      console.error('usage: bun foundary add "<title>" [--kind …] [--accept "…"]…');
       process.exit(1);
     }
     const t = create(
@@ -254,7 +254,7 @@ switch (cmd) {
     t.notes = `${t.notes ?? ""}\n\nFrom the human: ${text.join(" ")}`.trim();
     save(t);
     console.log(
-      `noted on ${t.id}${t.status === "blocked" ? " — run `bun factory retry " + t.id + "` to send it back to work" : ""}`,
+      `noted on ${t.id}${t.status === "blocked" ? " — run `bun foundary retry " + t.id + "` to send it back to work" : ""}`,
     );
     break;
   }
@@ -349,7 +349,7 @@ switch (cmd) {
   case "ask": {
     const q = positional().join(" ");
     if (!q) {
-      console.error('usage: bun factory ask "<question>"');
+      console.error('usage: bun foundary ask "<question>"');
       process.exit(1);
     }
     const relay = process.env[ASK_DIR_ENV];
@@ -402,7 +402,7 @@ switch (cmd) {
     // The pre-commit hook runs `gate --staged` on every commit. Only factory agents (spawned with
     // FACTORY_ROLE set, see lib/runner.js) are gated there; a human's own commits go straight through.
     if (has("staged") && !process.env.FACTORY_ROLE) {
-      console.log("factory gate: skipped (commit not made by a factory agent)");
+      console.log("foundary gate: skipped (commit not made by a factory agent)");
       process.exit(0);
     }
     const ticketId = opt("ticket") ?? process.env.FACTORY_TICKET;
@@ -425,7 +425,7 @@ switch (cmd) {
 
   case "tests": {
     if (positional()[0] !== "report") {
-      console.error("usage: bun factory tests report");
+      console.error("usage: bun foundary tests report");
       process.exit(1);
     }
     const root = checkoutRoot();
@@ -591,7 +591,7 @@ async function init() {
   const pj = readJson(pjPath, { name: root.split("/").pop(), private: true });
   pj.scripts ??= {};
   for (const [k, v] of Object.entries({
-    // no `factory`: that is the package's own bin, and a script breaks on text with parentheses on Windows
+    // no `foundary`: that is the package's own bin, and a script breaks on text with parentheses on Windows
     atlas: `bun ${FACTORY_DIR}/atlas.js`,
     gate: `bun ${FACTORY_DIR}/cli.js gate`,
   }))
@@ -651,7 +651,7 @@ async function init() {
       "#!/bin/sh\n# software factory: gates commits made by factory agents (human commits are skipped)\n[ -n \"$FACTORY_ROLE\" ] || exit 0\nexec bun node_modules/foundary/cli.js gate --staged\n",
     );
     chmodSync(pre, 0o755);
-    say("git pre-commit hook → bun factory gate --staged");
+    say("git pre-commit hook → bun foundary gate --staged");
   } else if (existsSync(pre) && !readFileSync(pre, "utf8").includes("factory")) {
     say(`a pre-commit hook already exists; add this line to it yourself: bun node_modules/foundary/cli.js gate --staged`);
   }
@@ -671,6 +671,6 @@ async function init() {
   if (!hasScribe)
     say(`WARNING: ${conf.harness.agentsDir}/scribe.md is missing — the scribe answers every question`);
   console.log(
-    "\nNext: commit these files, then `bun factory discover` (existing repo) or ask the setup agent (new repo).",
+    "\nNext: commit these files, then `bun foundary discover` (existing repo) or ask the setup agent (new repo).",
   );
 }

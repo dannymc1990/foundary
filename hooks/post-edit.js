@@ -15,7 +15,7 @@ if (parsed.error || !parsed.filePath) postOk(parsed.protocol);
 const cwd = checkoutRoot(parsed.cwd ?? process.cwd());
 const { absPath, rel } = resolveHookPath(cwd, parsed.filePath);
 if (!existsSync(absPath)) postOk(parsed.protocol);
-// installed but not set up (`bun factory init`): there are no standards to hold the code to yet
+// installed but not set up (`bun foundary init`): there are no standards to hold the code to yet
 if (!existsSync(join(cwd, "factory.config.js"))) postOk(parsed.protocol);
 
 const cfg = await loadConfig();

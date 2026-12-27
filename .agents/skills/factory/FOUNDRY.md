@@ -50,7 +50,7 @@ AGENTS.md            universal project instructions (CLAUDE.md imports it via @A
   skills/            thin Claude Code skill shims (→ .agents/skills/)
 node_modules/foundary/
   package.json       the installed package (`foundary`)
-  cli.js             `bun factory <command>`
+  cli.js             `bun foundary <command>`
   atlas.js           `bun run atlas stamp|check|index|list` (the scribe's atlas tool)
   hooks/             dual-protocol hooks (Claude Code & Antigravity): block protected edits/suppressions, lint every edit
   lib/               queue, loop, gate, test impact, scribe cache, snapshot, report, git, harness runner
@@ -85,10 +85,10 @@ Set `FACTORY_STATE` to an absolute path to keep the state somewhere else.
 1. **Install the package** in the repo root: `bun add --trust github:dannymc1990/foundary`.
    It adds the agents and skills to `.agents/` and `.claude/`, and keeps any you already have.
    Without `--trust` Bun blocks the install script and the next step adds them.
-2. **Wire it:** `bun factory init --lite` asks the app name and main branch and uses the defaults for the rest.
+2. **Wire it:** `bun foundary init --lite` asks the app name and main branch and uses the defaults for the rest.
    Without `--lite` it goes through every option, starting on its default. Both write `factory.config.js` with
-   every option in it. `bun factory init --linter` changes the linter later.
-   This adds the `atlas` and `gate` scripts (`bun factory` is the package's bin), `factory.config.js`, the hooks in
+   every option in it. `bun foundary init --linter` changes the linter later.
+   This adds the `atlas` and `gate` scripts (`bun foundary` is the package's bin), `factory.config.js`, the hooks in
    `.agents/hooks.json` and `.claude/settings.json`, the git pre-commit gate, `.agents/context/common.md`, the atlas
    folders and the FAQ index. It also adds a config for the linter and a standards doc, but only if you
    don't have them.
@@ -99,7 +99,7 @@ Set `FACTORY_STATE` to an absolute path to keep the state somewhere else.
 5. **Commit**, then run discovery. Either:
    - interactively (recommended the first time, so you can watch): open your coding agent (`claude` or `agy`) in the repo and
      say *"use the discover agent"*, or
-   - headless: `bun factory discover`.
+   - headless: `bun foundary discover`.
 
    Discover maps subsystems by churn, briefs one scribe per tier in parallel to write and stamp
    atlas pages, seeds `.agents/context/common.md`, aligns the standards with what the code
@@ -107,7 +107,7 @@ Set `FACTORY_STATE` to an absolute path to keep the state somewhere else.
    It does **not** mass-fix the repo. The gate only checks changed files, so standards ratchet
    in as code gets touched.
 6. **Review and commit** what discover produced. `bun run atlas check` should say all fresh.
-7. **First cycle:** `bun factory run --once`, then `bun factory status`.
+7. **First cycle:** `bun foundary run --once`, then `bun foundary status`.
 
 ## Install: new repo (use **setup**)
 
@@ -117,14 +117,14 @@ Set `FACTORY_STATE` to an absolute path to keep the state somewhere else.
    per tier, runs `init`, writes standards and the docs map, **adapts the scribe** to this
    project, verifies gate/tests/snapshot, briefs the scribe on the slice, and adds your first
    feature tickets.
-3. Review, commit, `bun factory run --once`.
+3. Review, commit, `bun foundary run --once`.
 
 ---
 
 ## Your scribe
 
 Your scribe works with the factory as-is. Questions arrive as `Human question: …` (from
-`bun factory ask --human`) or `Agent question (from worker): …`, which matches its "knowing who
+`bun foundary ask --human`) or `Agent question (from worker): …`, which matches its "knowing who
 is asking" rule. The factory appends two lines it parses (`ATLAS:` and `CONFIDENCE:`), so the
 scribe file doesn't need to know about the cache.
 
@@ -136,7 +136,7 @@ cache's freshness check goes through `bun run atlas check` and reads lines start
 The scribe runs in its own worktree (`<repo>.worktrees/_scribe`, branch `factory/scribe`), one
 at a time behind a lock, so atlas pages and `stamps.json` never conflict between parallel
 workers. Its commits merge into main automatically in auto mode. In review mode,
-`bun factory merge-scribe` merges them, and `status` tells you when there's something waiting.
+`bun foundary merge-scribe` merges them, and `status` tells you when there's something waiting.
 
 ---
 
@@ -177,7 +177,7 @@ Three rules keep this honest:
   root config (`package.json`, lockfile, `tsconfig.json`, `bunfig.toml`) changes. Run the full
   suite in CI or nightly anyway; the import graph can't see dynamic imports or runtime-only
   dependencies.
-- The **health sensor** files `garden` tickets from `bun factory tests report` (churn ×
+- The **health sensor** files `garden` tickets from `bun foundary tests report` (churn ×
   exact-value asserts). The **gardener** prunes, using a "break it and see if anything else
   catches it" check before deleting.
 - The **snapshot sensors are your end-to-end layer**, so the unit suite can stay small.
@@ -189,7 +189,7 @@ Three rules keep this honest:
 ### Merge modes
 
 - **review** (default): finished work waits on `factory/<id>` branches. You run
-  `bun factory review`, look at the diff, then `accept <id>` (rebase → gate → merge) or
+  `bun foundary review`, look at the diff, then `accept <id>` (rebase → gate → merge) or
   `reject <id> "reason"` (reopened with your reason; counts against its source). A rejected branch
   is kept and the next attempt starts from it, so the worker fixes what you named instead of
   rebuilding the ticket; `reject --fresh` throws it away and redoes it from main, and
@@ -204,11 +204,11 @@ Start in review mode. Switch to auto when the report shows a high survival rate 
 ### Running it continuously
 
 ```bash
-bun factory run          # foreground; Ctrl-C once = finish running tickets, twice = quit now
-bun factory run --quiet  # same, without the agents' step-by-step output (the dashboard shows it)
-bun factory stop         # graceful stop from another shell
-bun factory pause        # stop taking new work (sensing and running tickets continue)
-bun factory resume
+bun foundary run          # foreground; Ctrl-C once = finish running tickets, twice = quit now
+bun foundary run --quiet  # same, without the agents' step-by-step output (the dashboard shows it)
+bun foundary stop         # graceful stop from another shell
+bun foundary pause        # stop taking new work (sensing and running tickets continue)
+bun foundary resume
 ```
 
 In tmux, or as a service:
@@ -219,7 +219,7 @@ In tmux, or as a service:
 Description=Software factory
 [Service]
 WorkingDirectory=/home/you/code/myapp-factory
-ExecStart=/home/you/.bun/bin/bun factory run
+ExecStart=/home/you/.bun/bin/bun foundary run
 Restart=on-failure
 Environment=PATH=/home/you/.bun/bin:/home/you/.local/bin:/usr/bin:/bin
 [Install]
@@ -227,7 +227,7 @@ WantedBy=default.target
 ```
 
 `systemctl --user enable --now factory` · logs: `journalctl --user -u factory -f`.
-If you'd rather run on a schedule, `bun factory run --once` from cron does one full cycle and
+If you'd rather run on a schedule, `bun foundary run --once` from cron does one full cycle and
 exits.
 
 Only one loop runs per clone (`.factory/loop.pid`). On restart, tickets that were claimed go
@@ -252,21 +252,21 @@ back to open.
 
 ### Your routine
 
-- `bun factory status` shows what needs you (review, blocked, failed) and today's spend.
-- **Use the app**, then add what you want: `bun factory add "Let users export orders as CSV" --note "finance asked; monthly is enough"`.
+- `bun foundary status` shows what needs you (review, blocked, failed) and today's spend.
+- **Use the app**, then add what you want: `bun foundary add "Let users export orders as CSV" --note "finance asked; monthly is enough"`.
   Add `--accept "…"` (repeatable) and `--area` to skip the foreman for small, clear things.
-- **Blocked** tickets end with one question. Answer with `bun factory note <id> "answer"`, then `bun factory retry <id>`.
+- **Blocked** tickets end with one question. Answer with `bun foundary note <id> "answer"`, then `bun foundary retry <id>`.
 - Weekly: read `.factory/reports/<date>.md`, especially **Proposals for you**.
 
 ### The dashboard
 
-`bun factory ui` serves a dashboard at <http://localhost:4400> (`--port` to change it). It reads the
+`bun foundary ui` serves a dashboard at <http://localhost:4400> (`--port` to change it). It reads the
 same state files as the CLI, so it works whether the loop runs in another terminal or not at all.
 
-`bun factory run` starts it for you if it isn't already up, as a separate process, so the page stays
+`bun foundary run` starts it for you if it isn't already up, as a separate process, so the page stays
 open after you stop the loop from it and you can start another cycle there. Ctrl-C on that `run`
-(or closing its terminal) closes the dashboard too, once the loop exits; one started with `bun factory ui`
-is left alone. Close it by hand with `bun factory ui --stop`. A running dashboard is replaced when the
+(or closing its terminal) closes the dashboard too, once the loop exits; one started with `bun foundary ui`
+is left alone. Close it by hand with `bun foundary ui --stop`. A running dashboard is replaced when the
 factory's code or `factory.config.js` changes. To keep `run` from starting it, pass `--no-ui` or set `ui: { auto: false }`
 in `factory.config.js` (`ui.port` changes the port). Its output goes to `.factory/ui.log`.
 
@@ -303,7 +303,7 @@ from other hosts or origins. It has no login, so do not put it behind a proxy or
 
 ## Command reference
 
-`bun factory help` lists everything. The main ones: `run [--once]`, `status`, `ui`, `add`, `review`,
+`bun foundary help` lists everything. The main ones: `run [--once]`, `status`, `ui`, `add`, `review`,
 `accept`, `reject`, `note`, `show`, `prioritize`, `drop`, `retry`, `ask [--human]`, `gate [--staged]`,
 `snapshot`, `sense`, `triage`, `work <id>`, `monitor`, `report`, `tests report`, `merge-scribe`,
 `pause`, `resume`, `stop`, `init`, `discover`.
@@ -321,7 +321,7 @@ from other hosts or origins. It has no login, so do not put it behind a proxy or
   `--model`, `--effort` or `--mode` in the args replaces the factory's own; nothing else picks a model.
   QA work (qa and every sensor) may not use the coding harness: the factory refuses to start, and the Settings
   page refuses to save.
-  `FACTORY_HARNESS=agy bun factory run --once` forces one provider for every category.
+  `FACTORY_HARNESS=agy bun foundary run --once` forces one provider for every category.
 - **Cost per harness.** A harness that reports its own cost (Claude Code) is taken at its word. One that doesn't
   (Antigravity bills a quota) is priced from its tokens with `harness.providers.<provider>.pricing` (USD per million
   tokens by model-name prefix, `*` for any other), so the daily budget, ticket costs and the report count both.

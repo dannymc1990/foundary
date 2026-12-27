@@ -3,7 +3,7 @@
 Two kinds of rule live in this repo:
 
 - **Mechanical rules** are enforced by tools: the linter's config, the TypeScript
-  compiler, and `bun factory gate` (suppressions, focused or skipped tests, test budget, protected
+  compiler, and `bun foundary gate` (suppressions, focused or skipped tests, test budget, protected
   paths, affected tests). If a rule can be checked by a tool, it belongs there and not here.
 - **Judgement rules** are below. They are for things a tool can't check.
 

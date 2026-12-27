@@ -5,7 +5,7 @@ export interface FactoryConfig {
   ui?: {
     /** Name of the app, shown at the top left of the dashboard. */
     appName?: string;
-    /** `bun factory run` also opens the dashboard. */
+    /** `bun foundary run` also opens the dashboard. */
     auto?: boolean;
     /** The dashboard's port. */
     port?: number;
@@ -18,7 +18,7 @@ export interface FactoryConfig {
   };
   /** The branch finished work is merged into. */
   mainBranch?: string;
-  /** Runs in the gate, after each edit and in snapshots. `bun factory init --linter` changes and installs it. One of: biome, eslint, oxlint, none. */
+  /** Runs in the gate, after each edit and in snapshots. `bun foundary init --linter` changes and installs it. One of: biome, eslint, oxlint, none. */
   linter?: "biome" | "eslint" | "oxlint" | "none";
   /** General workers running at once. */
   workers?: number;
@@ -51,7 +51,7 @@ export interface FactoryConfig {
   /** The agents that look at each snapshot and file tickets. */
   sensors?: string[];
   snapshot?: {
-    /** Off: sensors only run when you start a round (bun factory sense). Merged tickets wait in verify until then. */
+    /** Off: sensors only run when you start a round (bun foundary sense). Merged tickets wait in verify until then. */
     auto?: boolean;
     /** Take a snapshot after this many merges… */
     everyMerged?: number;
@@ -217,7 +217,7 @@ export interface FactoryConfig {
     strictness?: "standard" | "lax";
   };
   roadmap?: {
-    /** Markdown roadmap that `bun factory import` adds features from. null: no roadmap. */
+    /** Markdown roadmap that `bun foundary import` adds features from. null: no roadmap. */
     file?: string | null;
     /** Roadmap features in flight. */
     keep?: number;
@@ -225,7 +225,7 @@ export interface FactoryConfig {
     auto?: boolean;
   };
   shots?: {
-    /** The built page `bun factory shot` takes screenshots of. */
+    /** The built page `bun foundary shot` takes screenshots of. */
     html?: string;
     /** Page path to open, with any URL parameters. null: the page above. */
     path?: string | null;

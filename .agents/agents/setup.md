@@ -77,9 +77,9 @@ Keep its structure, boundaries, FAQ and atlas rules intact.
 
 ## 5. Verify
 
-- `bun factory gate` passes on the clean tree.
+- `bun foundary gate` passes on the clean tree.
 - `bun test` passes.
-- `bun factory snapshot` produces sensible files.
+- `bun foundary snapshot` produces sensible files.
 - `bun run atlas check` runs (the atlas is empty, which is fine. It fills as agents ask questions).
 - Brief the scribe once per tier on the slice you built, so the atlas starts with real pages.
 
@@ -97,4 +97,4 @@ features, most important first.
 ## 7. Report
 
 Tell the human what was created, what you assumed, and the next steps: commit, then
-`bun factory run --once` to watch one cycle before leaving it running. Don't commit for them.
+`bun foundary run --once` to watch one cycle before leaving it running. Don't commit for them.

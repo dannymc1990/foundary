@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // Runs when the package is installed (Bun: only once it is trusted, `bun add --trust`). Adds the agents,
-// skills and hooks to the project; `bun factory init` wires up the rest. Never fails the install.
+// skills and hooks to the project; `bun foundary init` wires up the rest. Never fails the install.
 import { git } from "./lib/git";
 import { PACKAGE_DIR, scaffold, skipReason } from "./lib/scaffold";
 
@@ -11,9 +11,9 @@ try {
   if (skip) console.log(`foundary: nothing added to the project (${skip})`);
   else {
     const r = scaffold(project);
-    console.log(`foundary: ${r.created.length} agent and skill files added. Next: bun factory init`);
-    if (r.differ.length) console.log(`foundary: kept your version of ${r.differ.length} file(s); \`bun factory init --force\` replaces them`);
+    console.log(`foundary: ${r.created.length} agent and skill files added. Next: bun foundary init`);
+    if (r.differ.length) console.log(`foundary: kept your version of ${r.differ.length} file(s); \`bun foundary init --force\` replaces them`);
   }
 } catch (e) {
-  console.error(`foundary: could not add its files (${e.message}). Run \`bun factory init\`.`);
+  console.error(`foundary: could not add its files (${e.message}). Run \`bun foundary init\`.`);
 }

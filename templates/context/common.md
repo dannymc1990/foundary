@@ -7,7 +7,7 @@
 
 - Install: `bun install`
 - Dev: `bun run dev`
-- Test: `bun test` (the gate runs only affected tests: `bun factory gate`)
+- Test: `bun test` (the gate runs only affected tests: `bun foundary gate`)
 - Typecheck: `bunx tsc --noEmit`
 
 ## Layout

@@ -1,4 +1,4 @@
-// bun factory ui — the page. No build step: plain script, one render function per screen.
+// bun foundary ui — the page. No build step: plain script, one render function per screen.
 // State arrives over server-sent events (/api/events); every change is a POST to /api/….
 (() => {
   const $app = document.getElementById("app");
@@ -509,7 +509,7 @@
     const count = (k) => runs.filter((r) => ROLE_TAB(r) === k).length;
     const shown = runs.filter((r) => ROLE_TAB(r) === tab);
     const busy = withStatus("claimed").length;
-    const idle = { running: "The loop is running; nothing is being worked on right now.", waiting: "The loop is holding: too many tickets need you, so no new work starts. Clear some on Review or Blocked.", paused: "The loop is paused: no new work starts.", stopping: "The loop is stopping.", stopped: st.loop.paused ? "The loop isn’t running and is still paused: press Resume, then start it." : "The loop isn’t running. Start it with “Run one cycle”, or `bun factory run` in a terminal." }[st.loop.state];
+    const idle = { running: "The loop is running; nothing is being worked on right now.", waiting: "The loop is holding: too many tickets need you, so no new work starts. Clear some on Review or Blocked.", paused: "The loop is paused: no new work starts.", stopping: "The loop is stopping.", stopped: st.loop.paused ? "The loop isn’t running and is still paused: press Resume, then start it." : "The loop isn’t running. Start it with “Run one cycle”, or `bun foundary run` in a terminal." }[st.loop.state];
     const feed = st.events.slice(-40).reverse();
     return `<div class="head"><h1>Live</h1><span class="muted">${busy} of ${st.cfg.workers} workers busy</span>
       <span class="right">${[["agents", "Agents"], ["sensors", "Sensors"], ["scribe", "Scribe"]]
@@ -1279,7 +1279,7 @@
   function costTable(cost) {
     const groups = cost.groups ?? [];
     if (!groups.length)
-      return `<section class="full"><h3>Cost breakdown</h3><p class="muted note">${cost.total ? "Restart the dashboard (bun factory ui) to see the breakdown." : "No agent runs in this window."}</p></section>`;
+      return `<section class="full"><h3>Cost breakdown</h3><p class="muted note">${cost.total ? "Restart the dashboard (bun foundary ui) to see the breakdown." : "No agent runs in this window."}</p></section>`;
     const total = cost.total || groups.reduce((s, g) => s + g.cost, 0) || 1;
     const tok = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
     const mins = (ms) => (ms >= 3_600_000 ? `${(ms / 3_600_000).toFixed(1)}h` : `${Math.round(ms / 60_000)}m`);

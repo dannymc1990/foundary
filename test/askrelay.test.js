@@ -1,5 +1,5 @@
 // The ask relay (lib/scribe.js): agy agents cannot reach the scribe from their sandboxed shell, so
-// `bun factory ask` hands the question to the factory process through a folder in their workspace.
+// `bun foundary ask` hands the question to the factory process through a folder in their workspace.
 // Run with: bun test ./test/askrelay.test.js
 import { expect, test } from "bun:test";
 import { mkdtempSync, readdirSync, rmSync } from "node:fs";

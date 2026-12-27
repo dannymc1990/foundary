@@ -1,6 +1,6 @@
 ---
 name: discover
-description: Use once on an EXISTING repository to bring it into the software factory. First converts the existing docs/ into a roadmap of completed and pending work (docs/ROADMAP.md) and ABORTS the whole run if it cannot do that confidently; then maps the codebase into subsystems, briefs scribes in parallel to fill the atlas (.agents/atlas/), seeds the shared ticket context, writes or aligns the code standards with what the repo actually does, and tunes factory.config.js (snapshot steps, gate, tests) to the real commands. Run with `bun factory discover` or ask for "the discover agent" in your coding agent.
+description: Use once on an EXISTING repository to bring it into the software factory. First converts the existing docs/ into a roadmap of completed and pending work (docs/ROADMAP.md) and ABORTS the whole run if it cannot do that confidently; then maps the codebase into subsystems, briefs scribes in parallel to fill the atlas (.agents/atlas/), seeds the shared ticket context, writes or aligns the code standards with what the repo actually does, and tunes factory.config.js (snapshot steps, gate, tests) to the real commands. Run with `bun foundary discover` or ask for "the discover agent" in your coding agent.
 model: inherit
 tier: strong
 capabilities:
@@ -52,7 +52,7 @@ you need.
 
 ## 2. Build the roadmap from the docs — or abort
 
-The factory is fed from `docs/ROADMAP.md` (`bun factory import`). Build it from what the
+The factory is fed from `docs/ROADMAP.md` (`bun foundary import`). Build it from what the
 repository already says about its own plans. This step is a **gate**. If you can't do it
 confidently, abort the whole run before anything else is written.
 
@@ -224,7 +224,7 @@ Find the existing standards (`standards.doc` in the config, `AGENTS.md`, `CLAUDE
   anything you inferred rather than read as "(inferred — confirm)".
 
 Then the mechanical side. Make sure a linter and formatter are configured; if there are none, set
-one up with `bun factory init --linter <biome|eslint|oxlint>`. Record the current baseline error counts in your report. **Don't mass-fix or
+one up with `bun foundary init --linter <biome|eslint|oxlint>`. Record the current baseline error counts in your report. **Don't mass-fix or
 reformat the repo.** The gate checks only changed files, so standards ratchet in as code is touched.
 
 ## 8. Tune factory.config.js
@@ -243,8 +243,8 @@ reformat the repo.** The gate checks only changed files, so standards ratchet in
   the entry page if it isn't `/`. Leave it `null` for a library or CLI with nothing to open, and
   say in a comment which command serves it.
 
-Verify by running `bun factory gate` on a clean checkout (should pass with nothing changed) and
-`bun factory snapshot` (every step should produce sensible output).
+Verify by running `bun foundary gate` on a clean checkout (should pass with nothing changed) and
+`bun foundary snapshot` (every step should produce sensible output).
 
 ## 9. Report
 
@@ -256,9 +256,9 @@ End with a short report:
 - what you put in `common.md`
 - config changes
 - baseline lint and type error counts, and the state of the test suite (count, time, obvious
-  brittleness via `bun factory tests report`)
+  brittleness via `bun foundary tests report`)
 - contradictions between `docs/` and the code
 - open questions for the human
 
 Don't commit. The human reviews `docs/ROADMAP.md` (especially *Needs decision*), commits, and
-then runs `bun factory import`.
+then runs `bun foundary import`.

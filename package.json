@@ -10,7 +10,6 @@
   },
   "bin": {
     "foundary": "./cli.js",
-    "factory": "./cli.js",
     "atlas": "./atlas.js"
   },
   "files": [
