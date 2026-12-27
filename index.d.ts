@@ -7,7 +7,7 @@ export interface FactoryConfig {
     appName?: string;
     /** `bun foundary run` also opens the dashboard. */
     auto?: boolean;
-    /** The dashboard's port. */
+    /** The dashboard's port; the next free one is used if it is taken. */
     port?: number;
     /** Also serve the dashboard to your network, for a phone. */
     lan?: boolean;

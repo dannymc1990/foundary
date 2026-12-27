@@ -33,8 +33,9 @@ Running
                             --quiet hides the agents' step-by-step output (the dashboard shows it)
   stop | pause | resume     graceful stop / stop taking new work / carry on
   status                    queue, spend, what needs you
-  ui [--port 4400]          the dashboard at http://localhost:4400 (this machine only): live agents,
-                            backlog order, review, board, roadmap and report
+  ui [--port N]             the dashboard at http://localhost:4400, or the next free port if that is
+                            taken (this machine only): live agents, backlog order, review, board,
+                            roadmap and report; --port N uses exactly that port
   ui --lan                  also serve it to your network, for a phone: prints a sign-in link;
                             set ui.lan: true in factory.config.js to make run open it that way
   ui --stop                 close the dashboard that run left open

@@ -88,7 +88,7 @@ or `Added t-mx2def "Team accounts" as a feature — the foreman will split it.`
 | "split the features" / "plan it" | `bun foundary triage`, then `bun foundary status` | summarise the tickets the foreman made |
 | "how does X work?" (about the codebase) | `bun node_modules/foundary/cli.js ask --human "<question>"` (shell timeout 600s) | relay the answer; `--human` records it as an FAQ |
 | "how is the factory doing", "report" | `bun foundary report` | summarise: cost per survived change, survival rate, repeated questions, gate failures, proposals for the human |
-| "open the dashboard", "show me the factory" | `bun foundary ui` **in the background** | give them http://localhost:4400; it stays up until they close it. `bun foundary run` starts it by itself; `bun foundary ui --stop` closes it. |
+| "open the dashboard", "show me the factory" | `bun foundary ui` **in the background** | give them the address it prints (http://localhost:4400, or the next free port if another project has it); it stays up until they close it. `bun foundary run` starts it by itself; `bun foundary ui --stop` closes it. |
 | "run one cycle", "do a round" | `bun foundary run --once` **in the background** | tell them it's running, check back with `status` when asked or when it finishes |
 | "start the factory", "keep it running" | if `tmux` exists: `tmux new -d -s foundary 'bun foundary run'`; otherwise tell them to run `bun foundary run` in a terminal or as the service in `.agents/skills/factory/FOUNDRY.md` | never run the endless loop in the foreground here |
 | "stop", "pause", "resume" | `bun foundary stop` / `pause` / `resume` | |

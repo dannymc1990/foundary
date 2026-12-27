@@ -264,7 +264,9 @@ back to open.
 
 ### The dashboard
 
-`bun foundary ui` serves a dashboard at <http://localhost:4400> (`--port` to change it). It reads the
+`bun foundary ui` serves a dashboard at <http://localhost:4400>. If that port is taken, by another
+project's dashboard for example, it uses the next free one and prints the address. `--port N` uses exactly
+that port, or fails. It reads the
 same state files as the CLI, so it works whether the loop runs in another terminal or not at all.
 
 `bun foundary run` starts it for you if it isn't already up, as a separate process, so the page stays
@@ -272,7 +274,7 @@ open after you stop the loop from it and you can start another cycle there. Ctrl
 (or closing its terminal) closes the dashboard too, once the loop exits; one started with `bun foundary ui`
 is left alone. Close it by hand with `bun foundary ui --stop`. A running dashboard is replaced when the
 factory's code or `factory.config.js` changes. To keep `run` from starting it, pass `--no-ui` or set `ui: { auto: false }`
-in `factory.config.js` (`ui.port` changes the port). Its output goes to `.factory/ui.log`.
+in `factory.config.js` (`ui.port` changes the port it tries first). Its output goes to `.factory/ui.log`.
 
 **Launch app** opens `ui.appUrl`. It is greyed out until something answers there, checked every few seconds.
 
