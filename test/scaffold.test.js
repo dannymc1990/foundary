@@ -18,10 +18,10 @@ test("[spec] a fresh repo gets the agents, skills, shared context and hooks", ()
   scaffold(dir);
   for (const f of [
     ".agents/agents/worker.md",
-    ".agents/skills/factory/SKILL.md",
+    ".agents/skills/foundary/SKILL.md",
     ".agents/context/common.md",
     ".claude/agents/worker.md",
-    ".claude/skills/factory/SKILL.md",
+    ".claude/skills/foundary/SKILL.md",
   ])
     expect({ f, there: existsSync(join(dir, f)) }).toEqual({ f, there: true });
   for (const script of ["pre-command.js", "pre-edit.js", "post-edit.js"]) expect(read(".agents/hooks.json")).toContain(`node_modules/foundary/hooks/${script}`);

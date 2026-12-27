@@ -53,7 +53,7 @@ Nothing is added in CI, in git worktrees, or with `FOUNDARY_SKIP_POSTINSTALL=1`.
 
 ## Use
 
-`bun foundary help` lists the commands. The guide is [FOUNDRY.md](.agents/skills/factory/FOUNDRY.md).
+`bun foundary help` lists the commands. The guide is [FOUNDRY.md](.agents/skills/foundary/FOUNDRY.md).
 
 ## Develop
 

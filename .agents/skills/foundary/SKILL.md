@@ -1,11 +1,11 @@
 ---
-name: factory
+name: foundary
 description: Drive the software factory in plain language. Use whenever the user wants to add tasks, features or bugs; see the queue or what needs them; review, accept or reject finished work; answer a blocked ticket; reprioritise or drop tickets; import from the roadmap; ask the scribe; start, stop, pause or check the factory; or read the factory report. Triggers include "add a task", "new ticket", "log a bug", "what's in the queue", "what needs me", "review", "accept", "reject", "import the next roadmap item", "start the factory", "how is the factory doing". Translates the request into `bun foundary …` commands so the user never types them.
 ---
 
-# factory
+# foundary
 
-The user runs a software factory in this repo (see `.agents/skills/factory/FOUNDRY.md`). They don't want to type
+The user runs a software factory in this repo (see `.agents/skills/foundary/FOUNDRY.md`). They don't want to type
 `bun foundary …` commands; you translate what they say into the right commands, fill in what you
 can work out yourself, run them, and report back in a line or two.
 
@@ -90,7 +90,7 @@ or `Added t-mx2def "Team accounts" as a feature — the foreman will split it.`
 | "how is the factory doing", "report" | `bun foundary report` | summarise: cost per survived change, survival rate, repeated questions, gate failures, proposals for the human |
 | "open the dashboard", "show me the factory" | `bun foundary ui` **in the background** | give them the address it prints (http://localhost:4400, or the next free port if another project has it); it stays up until they close it. `bun foundary run` starts it by itself; `bun foundary ui --stop` closes it. |
 | "run one cycle", "do a round" | `bun foundary run --once` **in the background** | tell them it's running, check back with `status` when asked or when it finishes |
-| "start the factory", "keep it running" | if `tmux` exists: `tmux new -d -s foundary 'bun foundary run'`; otherwise tell them to run `bun foundary run` in a terminal or as the service in `.agents/skills/factory/FOUNDRY.md` | never run the endless loop in the foreground here |
+| "start the factory", "keep it running" | if `tmux` exists: `tmux new -d -s foundary 'bun foundary run'`; otherwise tell them to run `bun foundary run` in a terminal or as the service in `.agents/skills/foundary/FOUNDRY.md` | never run the endless loop in the foreground here |
 | "stop", "pause", "resume" | `bun foundary stop` / `pause` / `resume` | |
 | "work on X now" | `bun foundary work <id>` **in the background** | |
 | "is the gate passing?" | `bun foundary gate` | |

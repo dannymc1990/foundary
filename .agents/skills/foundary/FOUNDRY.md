@@ -42,7 +42,7 @@ AGENTS.md            universal project instructions (CLAUDE.md imports it via @A
     scribe.md        prose owner & resident codebase expert
   context/           short facts sent with every ticket (common.md, worker.md, <kind>.md, <sensor>.md)
   atlas/             self-verifying subsystem cache kept by the scribe
-  skills/            interactive skills (e.g. factory/: SKILL.md, and FOUNDRY.md, this guide)
+  skills/            interactive skills (e.g. foundary/: SKILL.md, and FOUNDRY.md, this guide)
   hooks.json         Antigravity lifecycle hooks → node_modules/foundary/hooks/
 .claude/
   settings.json      Claude Code permissions and hooks → node_modules/foundary/hooks/
