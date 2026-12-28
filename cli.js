@@ -162,7 +162,7 @@ switch (cmd) {
     break;
 
   case "status": {
-    sync(cfg);
+    await sync(cfg);
     const all = loadAll();
     const by = (s) => all.filter((t) => t.status === s);
     const order = [

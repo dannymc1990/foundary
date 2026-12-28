@@ -825,10 +825,27 @@
     </section></div>`;
   }
 
+  /** What the page already knows about a ticket, shown while its notes, diff and history load. */
+  function ticketPreview(t) {
+    return `<div class="head"><a class="crumb" href="#/backlog">Backlog</a><span class="crumb-sep">›</span><span class="mono mid">${esc(t.id)}</span></div>
+    <div class="split"><article class="article"><div><h1>${esc(t.title)}</h1></div><p class="muted" role="status"><span class="spin"></span> Loading details…</p></article>
+    <aside class="aside"><dl>
+      <dt>Status</dt><dd>${mark(t.status)}${STATUS[t.status]?.[0] ?? t.status}</dd>
+      <dt>Priority</dt><dd>${bars(t.priority)}${PRIO[t.priority]}</dd>
+      <dt>Kind</dt><dd>${esc(t.kind)}</dd>
+      <dt>Source</dt><dd>${esc(t.source)}</dd>
+      <dt>Created</dt><dd>${when(t.createdAt, "Created")}</dd>
+      <dt>Updated</dt><dd>${when(t.updatedAt)}</dd>
+      <dt>Area</dt><dd class="stack">${t.area.length ? t.area.map(esc).join("<br>") : '<span class="muted">not set</span>'}</dd>
+      ${t.branch ? `<dt>Branch</dt><dd class="stack">${esc(t.branch)}</dd>` : ""}
+      <dt>Cost</dt><dd style="font-weight:500">${money(t.cost)}</dd>
+    </dl></aside></div>`;
+  }
+
   function pageTicket() {
     const d = S.detail;
     const slim = byId(S.route.id);
-    if (!d) return `<div class="head"><span class="crumb">Ticket</span></div><p class="empty">Loading…</p>`;
+    if (!d) return slim ? ticketPreview(slim) : `<div class="head"><span class="crumb">Ticket</span></div><p class="empty">Loading…</p>`;
     if (d.error || !slim) return `<div class="head"><a class="crumb" href="#/backlog">Backlog</a></div><p class="empty">${esc(d.error ?? "This ticket no longer exists.")}</p>`;
     const t = { ...d.ticket, ...{ status: slim.status, priority: slim.priority, attempts: slim.attempts } };
     const st = S.state;
