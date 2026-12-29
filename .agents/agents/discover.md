@@ -1,6 +1,6 @@
 ---
 name: discover
-description: Use once on an EXISTING repository to bring it into the software factory. First converts the existing docs/ into a roadmap of completed and pending work (docs/ROADMAP.md) and ABORTS the whole run if it cannot do that confidently; then maps the codebase into subsystems, briefs scribes in parallel to fill the atlas (.agents/atlas/), seeds the shared ticket context, writes or aligns the code standards with what the repo actually does, and tunes factory.config.js (snapshot steps, gate, tests) to the real commands. Run with `bun foundary discover` or ask for "the discover agent" in your coding agent.
+description: Use once on an EXISTING repository to bring it into the software factory. First converts the existing docs/ into a roadmap of completed and pending work (docs/ROADMAP.md) and ABORTS the whole run if it cannot do that confidently; then maps the codebase into subsystems, briefs scribes in parallel to fill the atlas (.agents/atlas/), seeds the shared ticket context, writes or aligns the code standards with what the repo actually does, and tunes foundary.config.js (snapshot steps, gate, tests) to the real commands. Run with `bun foundary discover` or ask for "the discover agent" in your coding agent.
 model: inherit
 tier: strong
 capabilities:
@@ -49,7 +49,7 @@ been run.
 
 ## 0. Read, don't write (yet)
 
-Read `factory.config.js` (or `node_modules/foundary/index.d.ts`, which lists every option, if the factory isn't
+Read `foundary.config.js` (or `node_modules/foundary/index.d.ts`, which lists every option, if the factory isn't
 wired yet) and `.agents/agents/scribe.md`, so you know the tiers, the atlas page format and what the
 scribe expects in a briefing. **Write nothing until step 2 has passed.** If the roadmap gate
 aborts, the repository must be exactly as you found it, apart from the abort report and the checklist.
@@ -187,7 +187,7 @@ the real import; the human does that after reviewing.
 
 ## 3. Decide the tiers
 
-The atlas has one folder per tier (`atlas.tiers` in `factory.config.js`). If the configured tiers
+The atlas has one folder per tier (`atlas.tiers` in `foundary.config.js`). If the configured tiers
 don't fit this repo — say it has `server/`, `client/` and `packages/` — change `atlas.tiers` in the
 config, update the scribe's tier list where it names them, and create the folders. Keep tiers
 coarse: three to five.
@@ -250,7 +250,7 @@ Then the mechanical side. Make sure a linter and formatter are configured; if th
 one up with `bun foundary init --linter <biome|eslint|oxlint>`. Record the current baseline error counts in your report. **Don't mass-fix or
 reformat the repo.** The gate checks only changed files, so standards ratchet in as code is touched.
 
-## 8. Tune factory.config.js
+## 8. Tune foundary.config.js
 
 - `snapshot.steps` — the repo's real test, lint and typecheck commands (trimmed with `tail`), plus
   anything cheap that shows health (build, bundle size).

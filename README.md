@@ -20,16 +20,19 @@ bun foundary init --lite
 | Step | Adds |
 | --- | --- |
 | install | `.agents/agents`, `.agents/skills`, `.agents/context`, `.agents/hooks.json`, `.claude/agents`, `.claude/skills`, hooks in `.claude/settings.json`, `.foundary/` in `.gitignore` (created if there is none) |
-| `bun foundary init` | the above if missing, plus `factory.config.js`, the linter you pick and its config, `docs/`, the atlas folders, the `atlas` and `gate` scripts, and a pre-commit hook for the factory's own agents |
+| `bun foundary init` | the above if missing, plus `foundary.config.js`, the linter you pick and its config, `docs/`, the atlas folders, the `atlas` and `gate` scripts, and a pre-commit hook for the factory's own agents |
 
 ### Configure
 
-`bun foundary init` writes `factory.config.js` with every option in it, each with a comment and a type your
+`bun foundary init` writes `foundary.config.js` with every option in it, each with a comment and a type your
 editor checks.
 
 - `bun foundary init --lite` asks the app name and the main branch, and uses the defaults for the rest.
 - `bun foundary init` asks those two, then goes through every option. Enter keeps the value shown, typing
   replaces it, Tab edits it. Shift+Tab goes back, Ctrl-D keeps all the rest, Esc cancels without changes.
+
+A repo from before the rename can keep its `factory.config.js` and `factory.settings.json`: they are still read, unless
+the new name is there too. To switch, rename the files; their contents are the same.
 
 Run it again to keep the file or go through its current values. The defaults fit the repo: its main branch,
 the linter it already has (else Biome), its test runner (Vitest or Jest, else `bun test`), and a typecheck

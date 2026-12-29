@@ -29,7 +29,7 @@ function project(port) {
   const dir = mkdtempSync(join(tmpdir(), "uiport-"));
   dirs.push(dir);
   Bun.spawnSync(["git", "init", "-q"], { cwd: dir });
-  writeFileSync(join(dir, "factory.config.js"), `export default { ui: { port: ${port} } };\n`);
+  writeFileSync(join(dir, "foundary.config.js"), `export default { ui: { port: ${port} } };\n`);
   return dir;
 }
 

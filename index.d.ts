@@ -1,6 +1,6 @@
 // Generated from lib/properties.js by `bun run types`. Do not edit.
 
-/** The type of factory.config.js. */
+/** The type of foundary.config.js. */
 export interface FactoryConfig {
   ui?: {
     /** Name of the app, shown at the top left of the dashboard. */

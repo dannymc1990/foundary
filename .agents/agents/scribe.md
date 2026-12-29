@@ -154,7 +154,7 @@ wins and the disagreement is a finding to report.
 ### What a page is
 
 One page per subsystem, in the folder of the tier that owns it —
-`.agents/atlas/<tier>/`, with the tiers listed under `atlas.tiers` in `factory.config.js` (for
+`.agents/atlas/<tier>/`, with the tiers listed under `atlas.tiers` in `foundary.config.js` (for
 example `shared/`, `api/`, `web/`) — named for the subsystem: `billing.md`, `sign-in.md`. Not a glossary
 of terms: the expensive answers are flows, recipes and traps, so that is what a
 page holds.
@@ -163,7 +163,7 @@ page holds.
 ---
 subject: <Subsystem, as a title>
 summary: <one line for the index — what a reader finds here>
-tier: <one of atlas.tiers in factory.config.js>
+tier: <one of atlas.tiers in foundary.config.js>
 updated: <date>
 covers:
   - <every source file the page summarises, one per line>
@@ -253,7 +253,7 @@ by **See also**. Two scribes never edit the same page.
 ## Comments
 
 Read the comment rules in the repo's standards doc (`standards.doc` in
-`factory.config.js`, by default `docs/CODE_STANDARDS.md`) before any commenting
+`foundary.config.js`, by default `docs/CODE_STANDARDS.md`) before any commenting
 pass, and follow them. Where it is silent:
 
 - **Consistent density.** Comment the surrounding functions to the same depth.

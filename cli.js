@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 // bun foundary <command>   — see `bun foundary help`
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, chmodSync } from "node:fs";
-import { join } from "node:path";
-import { baseConfig, defaults, loadConfig, merge, normalizeHarness, resolveHarness, ticketAgent, ticketHarness } from "./lib/config";
+import { basename, join } from "node:path";
+import { baseConfig, configPath, defaults, loadConfig, merge, normalizeHarness, resolveHarness, ticketAgent, ticketHarness } from "./lib/config";
 import { runAgent, setQuiet } from "./lib/runner";
 import { CHECKLIST, discoverPrompt, discoveryProgress, startChecklist } from "./lib/discovery";
 import { formatGate, runGate } from "./lib/gate";
@@ -37,7 +37,7 @@ Running
                             taken (this machine only): live agents, backlog order, review, board,
                             roadmap and report; --port N uses exactly that port
   ui --lan                  also serve it to your network, for a phone: prints a sign-in link;
-                            set ui.lan: true in factory.config.js to make run open it that way
+                            set ui.lan: true in foundary.config.js to make run open it that way
   ui --stop                 close the dashboard that run left open
 
 You, in the loop
@@ -75,7 +75,7 @@ Pieces of the loop (run by \`run\`, available by hand)
 
 Setup
   init [--lite] [--linter [biome|eslint|oxlint|none]] [--force]
-                            write factory.config.js and wire agents, skills, scripts, hooks and state dirs into
+                            write foundary.config.js and wire agents, skills, scripts, hooks and state dirs into
                             this repo. Asks about every option, starting on its default; --lite only asks the
                             app name and main branch. --linter shows just the linter menu, or sets one.
                             --force replaces agents and skills you have with this version's
@@ -513,11 +513,11 @@ async function withTerminal(ask) {
 }
 
 /**
- * What init should write, asked before anything is: { values } for a whole factory.config.js,
+ * What init should write, asked before anything is: { values } for a whole foundary.config.js,
  * { linter } to change only that in the one there is, or {} to leave it alone.
  */
 async function chooseConfig(root) {
-  const file = join(root, "factory.config.js");
+  const file = configPath(root);
   const exists = existsSync(file);
   const canAsk = process.stdin.isTTY && process.stdout.isTTY && !process.env.FACTORY_ROLE;
   const flag = opt("linter");
@@ -538,7 +538,7 @@ async function chooseConfig(root) {
     if (!canAsk) return {};
     const r = await withTerminal((t) =>
       select(t, {
-        title: "This repo already has a factory.config.js.",
+        title: `This repo already has a ${basename(file)}.`,
         options: [
           { value: "keep", label: "Keep it", hint: "only add what is missing around it" },
           { value: "edit", label: "Go through it again", hint: "starts on its current values; rewrites the file, without your own comments" },
@@ -551,7 +551,7 @@ async function chooseConfig(root) {
     const own = normalizeHarness((await import(file)).default ?? {});
     // e.g. a function or an environment variable read in the file: writing it out would freeze or lose it
     if (/process\.env|Bun\.env|^import\s|=>|\bfunction\b/m.test(readFileSync(file, "utf8").replace(/\/\/.*|"(?:[^"\\]|\\.)*"/g, "")))
-      throw new Error("factory.config.js contains code, which init can't write back. Edit it by hand, or move it away and run init again.");
+      throw new Error(`${basename(file)} contains code, which init can't write back. Edit it by hand, or move it away and run init again.`);
     values = merge(defaults, own);
     values.linter = own.linter ?? "none";
   }
@@ -617,18 +617,18 @@ async function init() {
     writeFileSync(join(root, to), readFileSync(tpl(from), "utf8"));
     say(`created ${to}`);
   };
-  const configFile = join(root, "factory.config.js");
+  const configFile = configPath(root);
   if (values) {
     const had = existsSync(configFile);
     writeFileSync(configFile, renderConfig(values));
-    say(`${had ? "rewrote" : "created"} factory.config.js`);
+    say(`${had ? "rewrote" : "created"} ${basename(configFile)}`);
     say(`tests: ${values.tests.fullCmd}`);
     if (existsSync(join(root, values.standards.doc))) say(`standards: ${values.standards.doc}`);
     if (values.roadmap.file) say(`roadmap: ${values.roadmap.file}`);
-  } else if (linter && !writeLinter(configFile, linter)) say(`WARNING: could not set the linter in factory.config.js; add this line to it: linter: "${linter}",`);
+  } else if (linter && !writeLinter(configFile, linter)) say(`WARNING: could not set the linter in foundary.config.js; add this line to it: linter: "${linter}",`);
   if (linter) {
     say(`linter: ${linter}`);
-    if (/^\s*lint:\s*["'`]/m.test(readFileSync(configFile, "utf8"))) say("NOTE: factory.config.js also sets gate.lint; that command wins over `linter`");
+    if (/^\s*lint:\s*["'`]/m.test(readFileSync(configFile, "utf8"))) say("NOTE: foundary.config.js also sets gate.lint; that command wins over `linter`");
     setUpLinter(root, linter, say);
   }
   if (!existsSync(join(root, conf.standards.doc))) copy("CODE_STANDARDS.md", conf.standards.doc);
@@ -666,7 +666,7 @@ async function init() {
 
   // tool checks
   if (existsSync(join(root, "tsconfig.json")) && conf.gate.typecheck?.includes("tsc") && !existsSync(join(root, "node_modules", "typescript")))
-    say("WARNING: the gate runs tsc, which is not installed: bun add -d typescript, or set gate.typecheck to null in factory.config.js");
+    say("WARNING: the gate runs tsc, which is not installed: bun add -d typescript, or set gate.typecheck to null in foundary.config.js");
   if (!Bun.which("git")) say("WARNING: git not found on PATH");
   for (const { name, exe } of conf.harness.harnesses ?? []) {
     const bin = exe.replace(/^["']|["']$/g, "");

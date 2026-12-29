@@ -431,7 +431,7 @@
     if (!appUrl) return "";
     const url = esc(appUrl);
     return appRunning
-      ? `<a class="btn primary" href="${url}" target="_blank" rel="noopener" title="Open ${url} in a new tab (ui.appUrl in factory.config.js)">Launch app ↗</a>`
+      ? `<a class="btn primary" href="${url}" target="_blank" rel="noopener" title="Open ${url} in a new tab (ui.appUrl in foundary.config.js)">Launch app ↗</a>`
       : `<button type="button" class="btn primary" disabled title="The app isn’t running: nothing answers at ${url}. Start it and this turns on by itself.">Launch app ↗</button>`;
   }
 
@@ -1255,7 +1255,7 @@
     const firstLive = Math.max(0, rows.findIndex((r) => r.state === "active" || r.state === "queued") - 2);
     const shownRows = S.ui.roadmapAll ? rows : rows.slice(firstLive, firstLive + 8);
     const roadmap = !st.roadmap.file
-      ? `<p class="empty" style="padding-left:0">No roadmap file is set (roadmap.file in factory.config.js).</p>`
+      ? `<p class="empty" style="padding-left:0">No roadmap file is set (roadmap.file in foundary.config.js).</p>`
       : st.roadmap.error
         ? `<p class="empty warn" style="padding-left:0">${esc(st.roadmap.error)}</p>`
         : `<div class="rmbar" role="img" aria-label="${n("finished")} finished, ${n("active")} active, ${n("queued")} queued, ${n("skipped")} skipped">
@@ -1445,7 +1445,7 @@
     </dl></aside></div>`;
   }
 
-  // ------------------------------------------------------------------ settings (factory.settings.json)
+  // ------------------------------------------------------------------ settings (foundary.settings.json)
 
   const setKey = (f) => `set:${f.key}`;
   const shown = (v) => (v === null || v === undefined ? "" : String(v));
@@ -1715,12 +1715,12 @@
     const d = st.discovery;
     const start = { none: "Start discover", partial: d.done ? "Continue discover" : "Start discover", done: "Run it again" }[d.state];
     const note = { none: "Not run yet", partial: `${d.done} of ${d.total} steps done. Continues from the first open one`, done: "Done. Running it again starts from the first step" }[d.state];
-    const blocked = !st.cfg.configured ? "Run `bun foundary init` first: there is no factory.config.js" : st.discovering ? "Discover is running" : st.loop.state !== "stopped" || st.loop.cycle ? "Stop the loop first: discover edits the checkout it merges into" : "";
+    const blocked = !st.cfg.configured ? "Run `bun foundary init` first: there is no foundary.config.js" : st.discovering ? "Discover is running" : st.loop.state !== "stopped" || st.loop.cycle ? "Stop the loop first: discover edits the checkout it merges into" : "";
     return `<div class="start">${brand()}
       <main><div class="inner">
         <h1>Discover this repo</h1>
         ${startModes()}
-        <form data-submit="discover"><div class="about">Reads the docs and the code, then writes the roadmap, the atlas, the shared ticket context and the code standards, and tunes factory.config.js. It works in your checkout, so commit first. It can take a while and starts several agents. If it is interrupted, run it again to continue.${
+        <form data-submit="discover"><div class="about">Reads the docs and the code, then writes the roadmap, the atlas, the shared ticket context and the code standards, and tunes foundary.config.js. It works in your checkout, so commit first. It can take a while and starts several agents. If it is interrupted, run it again to continue.${
           d.steps.length ? `<ul class="checks">${d.steps.map((s) => `<li class="${s.done ? "on" : ""}"><span aria-hidden="true">${s.done ? "✓" : "○"}</span>${esc(s.title)}${s.done ? '<span class="sr"> (done)</span>' : ""}</li>`).join("")}</ul>` : ""
         }</div>
           <div class="foot"><span>${esc(blocked || note)}</span>
@@ -1739,7 +1739,7 @@
         ${startModes()}
         <form data-submit="start"><label><span class="sr">Initial prompt</span>
           <textarea rows="5" id="start-prompt" data-draft="start:${S.ui.startMode}" data-enter="submit" placeholder="${disc ? "Describe the idea, problem or area of the app to look into…" : "Describe the repo, how it is built and tested, and how you want work merged…"}"${setupBlocked ? " disabled" : ""}>${esc(S.drafts[`start:${S.ui.startMode}`] ?? "")}</textarea></label>
-          <div class="foot"><span>${disc ? "Goes to triage as a feature: the foreman explores the code and splits it into tickets" : setupBlocked ? "This repo is already set up: factory.config.js exists" : "The setup agent writes factory.config.js for you to review"}</span>
+          <div class="foot"><span>${disc ? "Goes to triage as a feature: the foreman explores the code and splits it into tickets" : setupBlocked ? "This repo is already set up: foundary.config.js exists" : "The setup agent writes foundary.config.js for you to review"}</span>
           <button type="submit" class="btn primary"${setupBlocked ? " disabled" : ""}>${disc ? "Explore idea" : "Start setup"} <span class="k">${mod}↵</span></button></div></form>
         ${tickets().length ? `<p class="skip"><a href="#/live">Back to the dashboard</a></p>` : ""}
       </div></main></div>`;

@@ -5,7 +5,8 @@
     "6985a7dfb000b95b",
     "8c734bb0b6835eeb",
     "3c8cb5f67118db8b",
-    "f538f6b5816012a2"
+    "f538f6b5816012a2",
+    "9576834f51a3b605"
   ],
   ".agents/agents/foreman.md": [
     "9da6f0a130933132"
@@ -17,7 +18,8 @@
     "7e132c1be3bbec45"
   ],
   ".agents/agents/scribe.md": [
-    "a829be6a1fc20fb6"
+    "a829be6a1fc20fb6",
+    "4164a57519c0adc9"
   ],
   ".agents/agents/sensor-bugs.md": [
     "a43b0b735ea19ebc"
@@ -31,7 +33,8 @@
   ".agents/agents/setup.md": [
     "f298f643c4babe7f",
     "6f9a64c1cc388682",
-    "db95b3d7468fe818"
+    "db95b3d7468fe818",
+    "e3fea84467b4d301"
   ],
   ".agents/agents/worker.md": [
     "b9c347f5ea96866f",
@@ -56,14 +59,16 @@
   ],
   ".agents/skills/foundary/FOUNDRY.md": [
     "f25b0b62d485e132",
-    "01ba572207b730e6"
+    "01ba572207b730e6",
+    "a22cf820d153abe6"
   ],
   ".agents/skills/foundary/SKILL.md": [
     "f93aa25dd61f7e53"
   ],
   ".claude/agents/discover.md": [
     "9046620848bf6940",
-    "1dad5dbead3ed35e"
+    "1dad5dbead3ed35e",
+    "dd686f05bd75dade"
   ],
   ".claude/agents/foreman.md": [
     "39d56f46aa6c3a1a"

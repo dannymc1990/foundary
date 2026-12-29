@@ -53,7 +53,7 @@ If you're run headlessly or they don't answer, assume a Bun + TypeScript monorep
 Run `bun node_modules/foundary/cli.js init --linter <biome|eslint|oxlint|none>`. It installs the linter and creates the config, hooks, scripts, atlas skeleton, FAQ index,
 linter config, standards doc and git pre-commit hook. Then:
 
-- **Tiers.** Set `atlas.tiers` in `factory.config.js` to match the layout (`api`, `web`, `shared`,
+- **Tiers.** Set `atlas.tiers` in `foundary.config.js` to match the layout (`api`, `web`, `shared`,
   for example) and create the folders.
 - **Standards.** Edit the standards doc to fit the chosen stack: layering, naming, error handling,
   where tests go. Keep the testing rules as they are. Mechanical rules belong in the linter's config, not

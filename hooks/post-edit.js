@@ -4,8 +4,7 @@
 // Remaining errors are fed straight back to the agent so it fixes them now rather than at the gate.
 // Runs for you in interactive sessions too.
 import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { loadConfig } from "../lib/config";
+import { configPath, loadConfig } from "../lib/config";
 import { checkoutRoot, sh, trimOutput } from "../lib/util";
 import { parseHookInput, postFail, postOk, resolveHookPath } from "./protocol";
 
@@ -16,7 +15,7 @@ const cwd = checkoutRoot(parsed.cwd ?? process.cwd());
 const { absPath, rel } = resolveHookPath(cwd, parsed.filePath);
 if (!existsSync(absPath)) postOk(parsed.protocol);
 // installed but not set up (`bun foundary init`): there are no standards to hold the code to yet
-if (!existsSync(join(cwd, "factory.config.js"))) postOk(parsed.protocol);
+if (!existsSync(configPath(cwd))) postOk(parsed.protocol);
 
 const cfg = await loadConfig();
 if (!cfg.standards.codeExtensions.some((e) => rel.endsWith(e))) postOk(parsed.protocol);

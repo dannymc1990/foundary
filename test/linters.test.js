@@ -47,8 +47,8 @@ test("a command set in the config wins over the linter's, and an unknown linter 
   expect(() => baseConfig({ linter: "jslint" })).toThrow('unknown linter "jslint"');
 });
 
-test("[spec] changing the linter keeps the rest of factory.config.js", () => {
-  const file = join(dir, "factory.config.js");
+test("[spec] changing the linter keeps the rest of foundary.config.js", () => {
+  const file = join(dir, "foundary.config.js");
   const template = renderConfig({ ...defaults, linter: "none" });
   writeFileSync(file, template);
   expect(writeLinter(file, "oxlint")).toBe(true);

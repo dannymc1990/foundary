@@ -76,7 +76,7 @@ it was `.factory/`; an old folder is moved by the first command run while no loo
   - **Custom CLI**: any other exe listed under Settings → Harnesses; its assignment's args take `{agent}`,
     `{agentFile}`, `{model}`, `{cwd}` and `{resume}`.
 - **A linter** (optional): `init` sets up Biome, ESLint, Oxlint or none, and installs it. Any other: set `gate.lint`
-  and `standards.fileCheck` in `factory.config.js`.
+  and `standards.fileCheck` in `foundary.config.js`.
 - Optional: **Playwright** for screenshots (`bun add -d playwright && bunx playwright install chromium`).
 
 ---
@@ -87,13 +87,13 @@ it was `.factory/`; an old folder is moved by the first command run while no loo
    It adds the agents and skills to `.agents/` and `.claude/`, and keeps any you already have.
    Without `--trust` Bun blocks the install script and the next step adds them.
 2. **Wire it:** `bun foundary init --lite` asks the app name and main branch and uses the defaults for the rest.
-   Without `--lite` it goes through every option, starting on its default. Both write `factory.config.js` with
+   Without `--lite` it goes through every option, starting on its default. Both write `foundary.config.js` with
    every option in it. `bun foundary init --linter` changes the linter later.
-   This adds the `atlas` and `gate` scripts (`bun foundary` is the package's bin), `factory.config.js`, the hooks in
+   This adds the `atlas` and `gate` scripts (`bun foundary` is the package's bin), `foundary.config.js`, the hooks in
    `.agents/hooks.json` and `.claude/settings.json`, the git pre-commit gate, `.agents/context/common.md`, the atlas
    folders and the FAQ index. It also adds a config for the linter and a standards doc, but only if you
    don't have them.
-3. **Point the config at your repo** (`factory.config.js`): `mainBranch`, `atlas.tiers` (must
+3. **Point the config at your repo** (`foundary.config.js`): `mainBranch`, `atlas.tiers` (must
    match your scribe's tier folders), and `standards.doc` (default `docs/CODE_STANDARDS.md`).
    Discover tunes the rest.
 4. **Fit your scribe** (see *Your scribe* below).
@@ -281,8 +281,8 @@ same state files as the CLI, so it works whether the loop runs in another termin
 open after you stop the loop from it and you can start another cycle there. Ctrl-C on that `run`
 (or closing its terminal) closes the dashboard too, once the loop exits; one started with `bun foundary ui`
 is left alone. Close it by hand with `bun foundary ui --stop`. A running dashboard is replaced when the
-factory's code or `factory.config.js` changes. To keep `run` from starting it, pass `--no-ui` or set `ui: { auto: false }`
-in `factory.config.js` (`ui.port` changes the port it tries first). Its output goes to `.foundary/ui.log`.
+factory's code or `foundary.config.js` changes. To keep `run` from starting it, pass `--no-ui` or set `ui: { auto: false }`
+in `foundary.config.js` (`ui.port` changes the port it tries first). Its output goes to `.foundary/ui.log`.
 
 **Launch app** opens `ui.appUrl`. It is greyed out until something answers there, checked every few seconds.
 
@@ -329,7 +329,7 @@ from other hosts or origins. It has no login, so do not put it behind a proxy or
 ## Things to know
 
 - **Harnesses and assignments.** List the agent CLIs once, by name and exe, in `harness.harnesses` (Settings →
-  Harnesses, saved to `factory.settings.json`). The exe's name picks the provider: `claude.exe` → Claude Code,
+  Harnesses, saved to `foundary.settings.json`). The exe's name picks the provider: `claude.exe` → Claude Code,
   `agy.exe` → Antigravity, anything else → custom. Then `harness.assign` (Settings → Harness assignments) gives
   each kind of work a harness and its CLI args, e.g. `--model sonnet --effort high`: **coding** (code and
   planning), **visual** (`ux` tickets and tickets with `category: "visual"`) and **qa** (the sensors), plus
