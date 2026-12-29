@@ -7,7 +7,7 @@
 
 - Install: `bun install`
 - Dev: `bun run dev`
-- Test: `bun test` (the gate runs only affected tests: `bun foundary gate`)
+- Test: `bun test --timeout 20000 <file>` (the gate runs only affected tests: `bun foundary gate`)
 - Typecheck: `bunx tsc --noEmit`
 
 ## Layout

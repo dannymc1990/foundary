@@ -37,6 +37,21 @@ test("a conflicting rebase stops with the conflicted file and its markers report
   expect(filesWithMarkers(dir, ["a.txt"])).toEqual(["a.txt"]);
 });
 
+test("[spec] a stopped rebase is seen in a linked worktree too, where git gives absolute paths", () => {
+  const g = conflictRepo();
+  g("checkout", "-q", "main");
+  const wt = `${dir}-wt`;
+  try {
+    g("worktree", "add", "-q", wt, "ticket");
+    expect(rebasing(wt)).toBe(false);
+    git(["-c", "user.name=t", "-c", "user.email=t@t", "rebase", "main"], wt);
+    expect(rebasing(wt)).toBe(true);
+    expect(conflictedFiles(wt)).toEqual(["a.txt"]);
+  } finally {
+    rmSync(wt, { recursive: true, force: true });
+  }
+});
+
 test("once the file is resolved, stepping the rebase finishes it on top of main", () => {
   const g = conflictRepo();
   git(["rebase", "main"], dir);

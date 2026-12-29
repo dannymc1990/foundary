@@ -44,11 +44,11 @@ Remove it first, then add it again: `bun add` on its own keeps the commit in `bu
 ```
 bun remove foundary
 bun add --trust github:dannymc1990/foundary
-bun foundary init --force
 ```
 
-Files you already have are kept and settings are merged. After an update, `bun foundary init --force`
-replaces the agents and skills with the new version's; `.agents/context` is never replaced.
+That is all: agent and skill files you haven't changed are brought up to date (commit them), and the rules the
+factory itself relies on come from the package on every run. Files you adapted are kept and settings are merged;
+`bun foundary init --force` replaces those with the new version's too. `.agents/context` is never replaced.
 Nothing is added in CI, in git worktrees, or with `FOUNDARY_SKIP_POSTINSTALL=1`.
 
 ## Use
@@ -57,7 +57,9 @@ Nothing is added in CI, in git worktrees, or with `FOUNDARY_SKIP_POSTINSTALL=1`.
 
 ## Develop
 
-`bun install`, then `bun run test`.
+`bun install`, then `bun run test`. After changing a file in `.agents` or `.claude`, run `bun run kit`: it records
+the new version, so later updates can tell an untouched copy from one a repo adapted. A rule that depends on how
+the factory behaves goes in `lib/rules.js`, not in an agent or context file: those are the repo's once copied.
 
 ## License
 

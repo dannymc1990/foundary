@@ -27,7 +27,8 @@
   "scripts": {
     "postinstall": "bun ./postinstall.js",
     "test": "bun test ./test",
-    "types": "bun lib/properties.js"
+    "types": "bun lib/properties.js",
+    "kit": "bun lib/kithistory.js"
   },
   "engines": {
     "bun": ">=1.1"

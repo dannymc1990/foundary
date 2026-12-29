@@ -13,6 +13,7 @@ try {
   else {
     const r = scaffold(project);
     console.log(`foundary: ${r.created.length} agent and skill files added. Next: bun foundary init`);
+    if (r.updated.length) console.log(`foundary: ${r.updated.length} file(s) brought up to date, commit them: ${r.updated.join(", ")}`);
     if (r.ignored) console.log(`foundary: ${STATE_DIR}/ added to .gitignore`);
     if (r.differ.length) console.log(`foundary: kept your version of ${r.differ.length} file(s); \`bun foundary init --force\` replaces them`);
   }

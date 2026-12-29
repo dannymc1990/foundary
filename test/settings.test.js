@@ -2,7 +2,7 @@
 // Run with: bun test ./test/settings.test.js
 import { expect, test } from "bun:test";
 
-import { coerceSetting, defaults, SETTINGS } from "../lib/config";
+import { baseConfig, coerceSetting, defaults, SETTINGS } from "../lib/config";
 import { interjections } from "../lib/queue";
 
 const cfg = (max) => ({ queue: { maxInterjections: max } });
@@ -71,4 +71,9 @@ test("an assignment names a harness with its args; an agent's own may be left to
   expect(() => coerceSetting(coding, null)).toThrow("pick a harness");
   expect(coerceSetting(ux, null)).toBeNull();
   expect(coerceSetting(ux, { harness: "", args: "--model x" })).toBeNull();
+});
+
+test("[spec] a test command init wrote as the old default gets the new one; a command of your own stays", () => {
+  expect(baseConfig({ tests: { cmd: "bun test {files}", fullCmd: "bun test" } }).tests).toMatchObject({ cmd: defaults.tests.cmd, fullCmd: defaults.tests.fullCmd });
+  expect(baseConfig({ tests: { cmd: "bun test --bail {files}" } }).tests.cmd).toBe("bun test --bail {files}");
 });

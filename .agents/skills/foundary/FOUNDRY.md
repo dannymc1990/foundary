@@ -251,7 +251,11 @@ back to open.
    time. Each worker gets a fresh worktree and runs `worktreeSetup`.
 5. **gate**: on failure, the *same* session is resumed with the gate output (warm context,
    cheaper) up to `gate.retries` times. Still failing → reopened with the failure in its notes.
-6. **merge or review**, then verification at the next snapshot.
+   Before failing, the gate applies the linter's own safe fixes (`standards.fileFix`) and runs tests that
+   timed out once more.
+6. **merge or review**, then verification at the next snapshot. A merge rebases onto main first: a worker
+   resolves any conflict, dependencies are reinstalled if main changed them, and the gate runs again. If that
+   fails, the finished work is kept and the next attempt starts from it.
 7. **monitor**: every `monitor.everyCompleted` merges, or daily.
 8. **budget**: no new agent runs once `budget.dailyUsd` is spent today.
 
@@ -261,6 +265,9 @@ back to open.
 - **Use the app**, then add what you want: `bun foundary add "Let users export orders as CSV" --note "finance asked; monthly is enough"`.
   Add `--accept "…"` (repeatable) and `--area` to skip the foreman for small, clear things.
 - **Blocked** tickets end with one question. Answer with `bun foundary note <id> "answer"`, then `bun foundary retry <id>`.
+  A ticket a worker finds already done on main doesn't come to you: its sensor checks each criterion and the
+  ticket is dropped. It blocks only if the sensor disagrees or can't check (budget spent, sensor off), if you
+  wrote the ticket yourself, or if its own work had already landed and was sent back.
 - Weekly: read `.foundary/reports/<date>.md`, especially **Proposals for you**.
 
 ### The dashboard

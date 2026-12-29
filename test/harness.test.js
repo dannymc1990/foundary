@@ -91,6 +91,18 @@ test("buildCommand builds native Antigravity (agy) CLI args with --agent, --mode
   });
 });
 
+test("agy gets the instructions in its prompt when the folder it runs in has no agent definition", () => {
+  const cfg = assigned({ coding: ["Antigravity", ""] });
+  const def = loadAgent("worker", cfg);
+  const at = (cwd) => buildCommand(cfg, "worker", def, "worker", "Fix the bug", { cwd });
+  // a worktree of a main that doesn't have .agents/agents yet: --agent worker would be an unknown agent
+  const bare = at(import.meta.dir);
+  expect(bare.args).not.toContain("--agent");
+  expect(bare.stdin).toContain("# worker");
+  expect(bare.stdin).toContain("Fix the bug");
+  expect(at(repoRoot()).args).toContain("--agent");
+});
+
 test("an --effort or --mode in the args replaces the agent's frontmatter effort and agy's default mode", () => {
   const cfg = assigned({ coding: ["Antigravity", '--effort low --mode=plan --label "two words"'] });
   const cmd = buildCommand(cfg, "scribe", loadAgent("scribe", cfg), "scribe", "Hi");

@@ -1,0 +1,104 @@
+{
+  ".agents/agents/discover.md": [
+    "b94d2107cac4ba0f",
+    "a4c9d540f0d74e48",
+    "6985a7dfb000b95b",
+    "8c734bb0b6835eeb",
+    "3c8cb5f67118db8b",
+    "f538f6b5816012a2"
+  ],
+  ".agents/agents/foreman.md": [
+    "9da6f0a130933132"
+  ],
+  ".agents/agents/gardener.md": [
+    "86570bdeecc9d2da"
+  ],
+  ".agents/agents/monitor.md": [
+    "7e132c1be3bbec45"
+  ],
+  ".agents/agents/scribe.md": [
+    "a829be6a1fc20fb6"
+  ],
+  ".agents/agents/sensor-bugs.md": [
+    "a43b0b735ea19ebc"
+  ],
+  ".agents/agents/sensor-health.md": [
+    "dd1f6a384b65f908"
+  ],
+  ".agents/agents/sensor-ux.md": [
+    "e12109cc243517ad"
+  ],
+  ".agents/agents/setup.md": [
+    "f298f643c4babe7f",
+    "6f9a64c1cc388682",
+    "db95b3d7468fe818"
+  ],
+  ".agents/agents/worker.md": [
+    "b9c347f5ea96866f",
+    "15d976055d762d02"
+  ],
+  ".agents/skills/factory/FOUNDRY.md": [
+    "0a5142e5f0a5b167",
+    "48d8ad5b33877852",
+    "03cba55f7ba57422",
+    "4e392842be43d0cb",
+    "d5382382aa1b347a",
+    "dd66e6b7f0e698f2",
+    "28f916517413fdb8",
+    "e30a99ab47fb4c80",
+    "9c953bde51bbf987"
+  ],
+  ".agents/skills/factory/SKILL.md": [
+    "9b9162ec51b4d462",
+    "789b85f5068ae624",
+    "09ac5309b1fcdcbb",
+    "7a2afa9b4c7acf88"
+  ],
+  ".agents/skills/foundary/FOUNDRY.md": [
+    "f25b0b62d485e132",
+    "01ba572207b730e6"
+  ],
+  ".agents/skills/foundary/SKILL.md": [
+    "f93aa25dd61f7e53"
+  ],
+  ".claude/agents/discover.md": [
+    "9046620848bf6940",
+    "1dad5dbead3ed35e"
+  ],
+  ".claude/agents/foreman.md": [
+    "39d56f46aa6c3a1a"
+  ],
+  ".claude/agents/gardener.md": [
+    "64ab845e521d9194"
+  ],
+  ".claude/agents/monitor.md": [
+    "c7fb0ca0cd1ad09b"
+  ],
+  ".claude/agents/scribe.md": [
+    "01d3a99d05d6dd49"
+  ],
+  ".claude/agents/sensor-bugs.md": [
+    "0e81603264e2c1a7"
+  ],
+  ".claude/agents/sensor-health.md": [
+    "af8e626c7aac922e"
+  ],
+  ".claude/agents/sensor-ux.md": [
+    "12ebd3c025d781be"
+  ],
+  ".claude/agents/setup.md": [
+    "f2463aca4b539a14",
+    "4c0b4dd00519a680"
+  ],
+  ".claude/agents/worker.md": [
+    "9f9eae3d649b656e",
+    "3e0f9d7821e6ca62"
+  ],
+  ".claude/skills/factory/SKILL.md": [
+    "352367e9adb5bd05",
+    "9a347e826806cddc"
+  ],
+  ".claude/skills/foundary/SKILL.md": [
+    "334a49fda13fe594"
+  ]
+}

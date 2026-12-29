@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { git } from "../lib/git";
-import { kitFiles, PACKAGE_DIR, scaffold, skipReason } from "../lib/scaffold";
+import history from "../lib/kit-history.json";
+import { kitFiles, kitHash, PACKAGE_DIR, readKit, scaffold, skipReason } from "../lib/scaffold";
 
 let dir;
 beforeEach(() => {
@@ -31,7 +32,7 @@ test("[spec] a fresh repo gets the agents, skills, shared context and hooks", ()
 test("[spec] running it again changes nothing", () => {
   scaffold(dir);
   const before = read(".claude/settings.json") + read(".agents/hooks.json");
-  expect(scaffold(dir)).toEqual({ created: [], replaced: [], differ: [], hooks: [], ignored: false });
+  expect(scaffold(dir)).toEqual({ created: [], updated: [], replaced: [], differ: [], hooks: [], ignored: false });
   expect(read(".claude/settings.json") + read(".agents/hooks.json")).toBe(before);
 });
 
@@ -50,6 +51,24 @@ test("[spec] your own files and settings survive; force replaces agents but neve
   expect(scaffold(dir, { force: true }).replaced).toEqual([".agents/agents/scribe.md"]);
   expect(read(".agents/agents/scribe.md")).toContain("# scribe");
   expect(read(".agents/context/common.md")).toBe("facts");
+});
+
+test("[spec] an update refreshes copies nobody touched and keeps the ones the repo adapted", () => {
+  scaffold(dir);
+  // FOUNDRY.md as commit 2de6887 shipped it, checked out with CRLF; worker.md edited by the repo
+  const old = git(["show", "2de6887:.agents/skills/foundary/FOUNDRY.md"], PACKAGE_DIR);
+  if (old.code !== 0) return; // a shallow clone doesn't have it
+  writeFileSync(join(dir, ".agents/skills/foundary/FOUNDRY.md"), old.out.replace(/\n/g, "\r\n"));
+  writeFileSync(join(dir, ".agents/agents/worker.md"), "adapted");
+  const r = scaffold(dir);
+  expect(r).toMatchObject({ updated: [".agents/skills/foundary/FOUNDRY.md"], differ: [".agents/agents/worker.md"] });
+  expect(read(".agents/skills/foundary/FOUNDRY.md")).toBe(readKit(join(PACKAGE_DIR, ".agents/skills/foundary/FOUNDRY.md")));
+  expect(read(".agents/agents/worker.md")).toBe("adapted");
+});
+
+test("every shipped file is in the history: run `bun run kit` after changing one", () => {
+  const missing = kitFiles().filter((f) => !f.context && !history[f.to]?.includes(kitHash(readKit(f.from))));
+  expect(missing.map((f) => f.to)).toEqual([]);
 });
 
 test("[spec] the state folder is git-ignored: added to your .gitignore once, or a new one", () => {

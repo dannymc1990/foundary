@@ -271,6 +271,7 @@ switch (cmd) {
       const sha = git(["rev-parse", "--verify", "--quiet", `${from}^{commit}`]).out.trim();
       if (!sha) throw new Error(`no such branch or commit: ${from}`);
       t.resume = sha;
+      delete t.handedBack;
     }
     setStatus(
       t,
@@ -586,7 +587,7 @@ async function init() {
 
   // agents, skills, shared context and the hooks of both harnesses
   const kit = scaffold(root, { force: has("force") });
-  for (const f of [...kit.created.map((f) => `created ${f}`), ...kit.replaced.map((f) => `replaced ${f}`), ...kit.hooks]) say(f);
+  for (const f of [...kit.created.map((f) => `created ${f}`), ...kit.updated.map((f) => `updated ${f}`), ...kit.replaced.map((f) => `replaced ${f}`), ...kit.hooks]) say(f);
   if (kit.ignored) say(`.gitignore: ${STATE_DIR}/`);
   if (kit.differ.length) say(`kept your version of: ${kit.differ.join(", ")} (--force replaces them)`);
 

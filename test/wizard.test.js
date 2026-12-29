@@ -97,7 +97,7 @@ test("[spec] answers of the wrong type or out of range are refused", () => {
 
 test("[spec] a refused answer is asked again; Tab edits the default; Shift+Tab goes back", async () => {
   expect((await ask(["workers"], ["x", "\r", "\x15", "3", "\r"])).workers).toBe(3);
-  expect((await ask(["tests.cmd"], ["\t", " --bail", "\r"])).tests.cmd).toBe("bun test {files} --bail");
+  expect((await ask(["tests.cmd"], ["\t", " --bail", "\r"])).tests.cmd).toBe(`${defaults.tests.cmd} --bail`);
   expect((await ask(["mainBranch"], ["\t", "\x1b[D", "\x7f", "y", "\r"])).mainBranch).toBe("mayn");
   const back = await ask(["workers", "pollMs"], ["3\r", "\x1b[Z", "5\r", "\r"]);
   expect([back.workers, back.pollMs]).toEqual([5, defaults.pollMs]);
