@@ -5,7 +5,7 @@
 // Runs for you in interactive sessions too.
 import { existsSync } from "node:fs";
 import { configPath, loadConfig } from "../lib/config";
-import { checkoutRoot, sh, trimOutput } from "../lib/util";
+import { checkoutRoot, shAsync, trimOutput } from "../lib/util";
 import { parseHookInput, postFail, postOk, resolveHookPath } from "./protocol";
 
 const parsed = parseHookInput(await Bun.stdin.text());
@@ -22,9 +22,9 @@ if (!cfg.standards.codeExtensions.some((e) => rel.endsWith(e))) postOk(parsed.pr
 
 const target = rel.startsWith("..") ? absPath.replace(/\\/g, "/") : rel;
 const q = `'${target.replace(/'/g, "'\\''")}'`;
-if (cfg.standards.fileFix) sh(cfg.standards.fileFix.replace("{file}", q), { cwd });
+if (cfg.standards.fileFix) await shAsync(cfg.standards.fileFix.replace("{file}", q), { cwd });
 if (!cfg.standards.fileCheck) postOk(parsed.protocol);
-const r = sh(cfg.standards.fileCheck.replace("{file}", q), { cwd });
+const r = await shAsync(cfg.standards.fileCheck.replace("{file}", q), { cwd });
 if (r.code !== 0) {
   postFail(
     parsed.protocol,
