@@ -242,7 +242,8 @@ back to open.
 
 1. **sync**: branches you merged → `verify`.
 2. **sense**, when due (no snapshot yet, `snapshot.everyMerged` merges since the last one, or
-   `everyMinutes` passed): take a snapshot (your configured steps, git activity, screenshots and
+   `everyMinutes` passed and there is something new: commits since the last snapshot, or merged
+   tickets to verify): take a snapshot (your configured steps, git activity, screenshots and
    console errors). Run the sensors in parallel. Each files at most `maxNewPerSensorPerRound`
    tickets (priority ≤ 2, so yours at 3 always win) and verifies merged tickets: survived →
    `done`; regressed → reopened with what the sensor saw.

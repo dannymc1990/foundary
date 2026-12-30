@@ -389,7 +389,7 @@
     else if (L.state === "waiting") sense = "held";
     else if (L.state === "running" && st.loopState.lastSnapshotAt) {
       const left = Date.parse(st.loopState.lastSnapshotAt) + st.cfg.everyMinutes * 60000 - Date.now();
-      sense = left <= 0 ? "due" : `in ${dur(left).replace(/ \d+s$/, "")}`;
+      sense = left <= 0 ? (st.nothingToSense ? "after next change" : "due") : `in ${dur(left).replace(/ \d+s$/, "")}`;
     } else if (L.state === "running") sense = "due";
     const left = Math.max(0, st.cfg.everyCompleted - (st.loopState.completedSinceMonitor ?? 0));
     const monitoring = L.monitor || activeRuns().some((r) => r.agent === "monitor");

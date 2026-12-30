@@ -55,7 +55,7 @@ export interface FactoryConfig {
     auto?: boolean;
     /** Take a snapshot after this many merges… */
     everyMerged?: number;
-    /** …or after this many minutes. */
+    /** …or after this many minutes, if there are new commits or merged tickets to verify. */
     everyMinutes?: number;
     /** Snapshots to keep; older ones are deleted. */
     keep?: number;
