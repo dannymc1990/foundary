@@ -198,7 +198,8 @@ Three rules keep this honest:
   `reject <id> "reason"` (reopened with your reason; counts against its source). A rejected branch
   is kept and the next attempt starts from it, so the worker fixes what you named instead of
   rebuilding the ticket; `reject --fresh` throws it away and redoes it from main, and
-  `retry <id> --from <branch|commit>` restarts from any earlier attempt. Merging the
+  `retry <id> --from <branch|commit>` restarts from any earlier attempt, and merges it as it is if
+  the worker finds nothing left to change. Merging the
   branch yourself or via a PR also works: `sync` notices and moves it to verification.
 - **auto**: merged as soon as the gate passes. **Run the factory in its own clone**, because it
   fast-forwards `main` in the checkout it runs in. Set `pushRemote: "origin"` and pull from it in

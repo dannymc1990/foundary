@@ -232,3 +232,18 @@ test("[spec] a checkout whose work can't be saved is not deleted", async () => {
   expect(await removeWorktree(cfg, t.id)).toBe(true);
   expect(savedRefs(t.id)).toHaveLength(1);
 }, 30_000);
+
+test("[spec] retry --from merges the named work as it is when nothing is left to change", async () => {
+  const t = ticket();
+  git(["checkout", "-qb", "recovered"]);
+  put("new.txt", "recovered\n");
+  git(["add", "-A"]);
+  git(["commit", "-qm", "recovered work"]);
+  git(["checkout", "-q", "main"]);
+  const r = Bun.spawnSync([process.execPath, join(import.meta.dir, "../cli.js"), "retry", t.id, "--from", "recovered"], { cwd: root, env: process.env });
+  expect(r.exitCode).toBe(0);
+  agent("");
+  await work(cfg, get(t.id));
+  expect(get(t.id).status).toBe("verify");
+  expect(show("new.txt")).toBe("recovered\n");
+}, 30_000);

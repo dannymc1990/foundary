@@ -272,7 +272,7 @@ switch (cmd) {
       if (!sha) throw new Error(`no such branch or commit: ${from}`);
       t.resume = sha;
       delete t.handedBack;
-      delete t.unfinished;
+      t.unfinished = true; // if nothing is left to change, that work is merged as it is
     }
     setStatus(
       t,
