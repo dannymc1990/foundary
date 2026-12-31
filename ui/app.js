@@ -267,10 +267,13 @@
 
   // ------------------------------------------------------------------ routing
 
+  /** Nothing to show yet: no tickets, no roadmap file and discover not finished. Only then is the start page home. */
+  const untouched = () => !tickets().length && S.state.discovery.state !== "done" && (!S.state.roadmap.file || !!S.state.roadmap.error);
+
   function route() {
     const [, page = "", id] = location.hash.split("/");
     const pages = ["live", "backlog", "triage", "review", "blocked", "board", "done", "graph", "roadmap", "reports", "improvements", "settings", "ticket", "start", "scribe"];
-    const fallback = S.state && !tickets().length ? "start" : "live";
+    const fallback = S.state && untouched() ? "start" : "live";
     S.route = { page: pages.includes(page) ? page : fallback, id };
     S.ui.notesOpen = false;
     // #/graph/<id>: show that ticket on the graph, centred and outlined
@@ -1741,7 +1744,7 @@
           <textarea rows="5" id="start-prompt" data-draft="start:${S.ui.startMode}" data-enter="submit" placeholder="${disc ? "Describe the idea, problem or area of the app to look into…" : "Describe the repo, how it is built and tested, and how you want work merged…"}"${setupBlocked ? " disabled" : ""}>${esc(S.drafts[`start:${S.ui.startMode}`] ?? "")}</textarea></label>
           <div class="foot"><span>${disc ? "Goes to triage as a feature: the foreman explores the code and splits it into tickets" : setupBlocked ? "This repo is already set up: foundary.config.js exists" : "The setup agent writes foundary.config.js for you to review"}</span>
           <button type="submit" class="btn primary"${setupBlocked ? " disabled" : ""}>${disc ? "Explore idea" : "Start setup"} <span class="k">${mod}↵</span></button></div></form>
-        ${tickets().length ? `<p class="skip"><a href="#/live">Back to the dashboard</a></p>` : ""}
+        ${!untouched() ? `<p class="skip"><a href="#/live">Back to the dashboard</a></p>` : ""}
       </div></main></div>`;
   }
 
