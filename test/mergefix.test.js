@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { defaults } from "../lib/config";
-import { git } from "../lib/git";
-import { accept, work } from "../lib/loop";
+import { createWorktree, git, removeWorktree } from "../lib/git";
+import { accept, sync, work } from "../lib/loop";
 import { create, get, save, setStatus } from "../lib/queue";
 
 const KEYS = ["FACTORY_ROOT", "FACTORY_STATE", "FACTORY_HARNESS"];
@@ -167,4 +167,68 @@ test("[spec] a worker is told what landed in its area since the ticket was filed
   const prompt = readFileSync(join(base, "prompt.txt"), "utf8");
   expect(prompt).toContain("someone fixed it");
   expect(prompt).not.toContain("unrelated area commit");
+}, 30_000);
+
+const savedRefs = (id) => git(["for-each-ref", "--format=%(objectname)", `refs/foundary/saved/${id}`]).out.trim().split("\n").filter(Boolean);
+const ticket = () => create({ title: "x", kind: "chore", acceptance: ["it works"] }, "human");
+
+test("[spec] a blocked worker's files are kept, and a retry with nothing left to do merges them", async () => {
+  agent(`writeFileSync("a.txt", "edited\\n"); writeFileSync("new.txt", "new\\n");`, { status: "blocked", blockedReason: "No Godot here" });
+  const t = ticket();
+  await work(cfg, t);
+  expect(get(t.id)).toMatchObject({ status: "blocked", unfinished: true });
+  expect(get(t.id).history.at(-1).note).toStartWith("No Godot here\n");
+  expect(git(["show", `${get(t.id).resume}:new.txt`]).out).toBe("new\n");
+  agent("");
+  await work(cfg, get(t.id));
+  expect(readFileSync(join(base, "prompt.txt"), "utf8")).toContain("Continuing unfinished work");
+  expect(get(t.id).status).toBe("verify");
+  expect(get(t.id).unfinished).toBeUndefined();
+  expect(show("a.txt") + show("new.txt")).toBe("edited\nnew\n");
+}, 30_000);
+
+test("[spec] a worker that is blocked before it changed anything leaves nothing to continue from", async () => {
+  agent("", { status: "blocked", blockedReason: "Which port?" });
+  const t = ticket();
+  await work(cfg, t);
+  expect(get(t.id).resume).toBeUndefined();
+  expect(get(t.id).history.at(-1).note).toBe("Which port?");
+  expect(savedRefs(t.id)).toEqual([]);
+}, 30_000);
+
+test("[spec] a restart keeps the files of the workers it interrupts", async () => {
+  const t = ticket();
+  const wt = await createWorktree(cfg, t.id);
+  writeFileSync(join(wt, "new.txt"), "half done\n");
+  setStatus(t, "claimed", "picked up");
+  await sync(cfg, { releaseClaims: true });
+  expect(existsSync(wt)).toBe(false);
+  expect(get(t.id)).toMatchObject({ status: "open", unfinished: true });
+  expect(git(["show", `${get(t.id).resume}:new.txt`]).out).toBe("half done\n");
+}, 30_000);
+
+test("[spec] work that fails the gate can still be recovered after the ticket's branch is reset", async () => {
+  agent(`writeFileSync("b.js", "// b\\n");`);
+  cfg.gate.typecheck = "exit 1";
+  cfg.gate.retries = 0;
+  const t = ticket();
+  await work(cfg, t);
+  expect(get(t.id).status).toBe("open");
+  await createWorktree(cfg, t.id); // the next attempt starts from main again
+  expect(savedRefs(t.id)).toHaveLength(1);
+  expect(git(["show", `${savedRefs(t.id)[0]}:b.js`]).out).toBe("// b\n");
+}, 30_000);
+
+test("[spec] a checkout whose work can't be saved is not deleted", async () => {
+  const t = ticket();
+  const wt = await createWorktree(cfg, t.id);
+  writeFileSync(join(wt, "new.txt"), "precious\n");
+  const lock = join(git(["rev-parse", "--absolute-git-dir"], wt).out.trim(), "index.lock");
+  writeFileSync(lock, "");
+  expect(await removeWorktree(cfg, t.id)).toBe(false);
+  await expect(createWorktree(cfg, t.id)).rejects.toThrow("still there");
+  expect(readFileSync(join(wt, "new.txt"), "utf8")).toBe("precious\n");
+  rmSync(lock);
+  expect(await removeWorktree(cfg, t.id)).toBe(true);
+  expect(savedRefs(t.id)).toHaveLength(1);
 }, 30_000);

@@ -272,6 +272,7 @@ switch (cmd) {
       if (!sha) throw new Error(`no such branch or commit: ${from}`);
       t.resume = sha;
       delete t.handedBack;
+      delete t.unfinished;
     }
     setStatus(
       t,
