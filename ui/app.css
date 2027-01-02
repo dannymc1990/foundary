@@ -421,6 +421,32 @@ svg.hl .ge.on { stroke-width: 2.5; }
 .reports h4 { margin: 18px 0 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
 .reports .note { font-size: 12px; line-height: 1.5; }
 .reports .scroll { overflow-x: auto; }
+/* usage by day: one stacked column per day; the tooltip is CSS only, so it survives live re-renders */
+.usage-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 6px; }
+.reports .usage-head h3 { margin: 0; }
+.usage-ctl { display: flex; align-items: center; gap: 8px; }
+.ulegend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 12px; color: var(--mid); }
+.ulegend span { display: flex; align-items: center; gap: 6px; }
+.ulegend i { width: 10px; height: 10px; border-radius: 2px; }
+.uplot { position: relative; height: 220px; margin: 28px 0 24px; padding: 0 16px 0 52px; }
+.ugrid { position: absolute; inset: 0 16px 0 52px; }
+.ugrid i { position: absolute; left: 0; right: 0; height: 1px; background: var(--line); }
+.ugrid i:first-child { background: var(--faint); }
+.ugrid span { position: absolute; right: calc(100% + 8px); top: -8px; font-size: 11px; line-height: 16px; font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ucols { position: relative; height: 100%; display: flex; }
+.ucol { position: relative; flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; border-radius: 4px; }
+.ubar { position: relative; width: calc(100% - 2px); max-width: 24px; display: flex; flex-direction: column-reverse; gap: 2px; }
+.ubar i { flex: 0 1 0; min-height: 0; }
+.ubar i:last-child { border-radius: 4px 4px 0 0; }
+.ubar b { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 500; color: var(--text); white-space: nowrap; }
+.uday { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--muted); white-space: nowrap; }
+@media (max-width: 760px) { .uday.alt { display: none; } }
+.ucol:hover .ubar, .ucol:focus-visible .ubar { filter: brightness(1.15); }
+.utip { display: none; position: absolute; z-index: 10; top: 0; left: calc(50% + 34px); width: max-content; padding: 8px 10px; background: var(--card); border: 1px solid var(--ctl-line); border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); font-size: 12px; line-height: 1.6; pointer-events: none; font-variant-numeric: tabular-nums; }
+.ucol.left .utip { left: auto; right: calc(50% + 34px); }
+.ucol:hover .utip, .ucol:focus-visible .utip { display: block; }
+.ukey { display: flex; align-items: center; gap: 8px; }
+.ukey i { width: 10px; height: 2px; border-radius: 1px; }
 .gates { display: grid; grid-template-columns: minmax(240px, 420px) minmax(0, 1fr); gap: 32px; align-items: start; }
 .gates h4 { margin-top: 0; }
 @media (max-width: 900px) { .gates { grid-template-columns: 1fr; } }

@@ -1,7 +1,7 @@
 // Cost breakdown (lib/report.js costBreakdown): where agent spend goes. Run with: bun test ./test/report.test.js
 import { expect, test } from "bun:test";
 
-import { costBreakdown, freshProposals } from "../lib/report";
+import { costBreakdown, dailyUsage, freshProposals } from "../lib/report";
 
 const run = (agent, role, costUsd, extra = {}) => ({ type: "agent_run", agent, role, costUsd, ok: true, ...extra });
 
@@ -51,6 +51,37 @@ test("the dearest tickets carry their title and status, and run labels are not t
     ["t-1", 3, "Fix checkout"],
     ["t-2", 1, "Tidy menu"],
   ]);
+});
+
+test("usage is totalled per day and group, and a day without runs still shows as zero", () => {
+  const days = dailyUsage(
+    [
+      run("worker", "worker", 2, { t: "2027-01-01T23:59:59.000Z", inputTokens: 10, outputTokens: 5, cacheReadTokens: 100 }),
+      run("scribe", "scribe", 1, { t: "2027-01-01T08:00:00.000Z" }),
+      run("worker", "worker", 4, { t: "2027-01-03T00:00:00.000Z" }),
+    ],
+    { end: "2027-01-04" },
+  );
+  expect(days.map((d) => [d.day, d.cost, d.runs])).toEqual([
+    ["2027-01-01", 3, 2],
+    ["2027-01-02", 0, 0],
+    ["2027-01-03", 4, 1],
+    ["2027-01-04", 0, 0],
+  ]);
+  expect(days[0]).toMatchObject({ tokens: 15, cacheReadTokens: 100 });
+  expect(days[0].groups).toMatchObject({ workers: { cost: 2, runs: 1 }, scribe: { cost: 1, runs: 1 } });
+});
+
+test("usage by day keeps only the most recent days, and is empty without runs", () => {
+  const runs = [
+    run("worker", "worker", 9, { t: "2026-12-01T10:00:00.000Z" }),
+    run("worker", "worker", 1, { t: "2027-01-02T10:00:00.000Z" }),
+  ];
+  expect(dailyUsage(runs, { end: "2027-01-03", days: 2 }).map((d) => [d.day, d.cost])).toEqual([
+    ["2027-01-02", 1],
+    ["2027-01-03", 0],
+  ]);
+  expect(dailyUsage([], { end: "2027-01-03" })).toEqual([]);
 });
 
 test("a monitor proposal already put to the human is not raised again, reworded or repeated", () => {

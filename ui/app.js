@@ -20,7 +20,7 @@
     renderQueued: false,
     busy: new Map(), // action key → true while it runs, "settled" until the page shows its result
     sent: 0, // changes the server has accepted
-    ui: { search: { q: "", sel: 0 }, setq: "", backlogTab: "order", liveTab: "agents", boardMore: {}, roadmapAll: false, files: {}, notesOpen: false, startMode: "discovery", afterAccept: {}, picked: {}, impDismissed: false,
+    ui: { search: { q: "", sel: 0 }, setq: "", backlogTab: "order", liveTab: "agents", boardMore: {}, roadmapAll: false, files: {}, notesOpen: false, startMode: "discovery", afterAccept: {}, picked: {}, impDismissed: false, usageBy: "cost", usageTable: false,
       graph: { x: 0, y: 0, k: 1, fitted: false }, graphOpt: { dep: true, parent: true, mention: true, unlinked: false, dropped: false, done: false } },
     pan: null, // graph drag in progress: { sx, sy, x, y, moved }
   };
@@ -1307,10 +1307,79 @@
     <div class="reports">
       <div class="full">${stats}</div>
       <section class="full"><h3>Proposals for you</h3>${proposals}</section>
+      ${usageByDay(R.daily)}
       ${costTable(R.cost)}
       <section class="full"><h3>Gate failures <span class="muted sub">· ${plural(R.gate.runs, "gate run")}</span></h3>
         <div class="gates"><div>${bars}</div><div><h4>Recurring causes</h4>${causes}</div></div></section>
     </div>`;
+  }
+
+  // usage by day: a group keeps its colour whichever groups a day has
+  const USAGE_GROUPS = [["workers", "Workers", "#338CED"], ["scribe", "Scribe", "#E76624"], ["monitor", "Monitor", "#00A888"], ["foreman", "Foreman", "#D28E05"], ["sensors", "Sensors", "#E24D8B"], ["other", "Other", "#8A8A93"]];
+  const USAGE_BY = { cost: ["Cost", money], tokens: ["Tokens", (n) => compact(n)], runs: ["Runs", (n) => n.toLocaleString()] };
+
+  /** Day-on-day usage: one column per day (UTC, like the daily budget) stacked by group, or the same as a table. */
+  function usageByDay(days) {
+    const wrap = (body, right = "") => `<section class="full usage"><div class="usage-head"><h3>Usage by day <span class="muted sub">· UTC days${S.ui.usageBy === "tokens" ? " · input + output, without cache" : ""}</span></h3>${right}</div>${body}</section>`;
+    if (!days) return wrap(`<p class="muted note">Restart the dashboard (bun foundary ui) to see usage by day.</p>`);
+    if (!days.length) return wrap(`<p class="muted note">No agent runs in the last 30 days.</p>`);
+    const by = S.ui.usageBy;
+    const [, fmt] = USAGE_BY[by];
+    const todayUtc = new Date().toISOString().slice(0, 10);
+    const name = (d, o = { day: "numeric", month: "short" }) => new Date(`${d}T00:00:00Z`).toLocaleDateString(undefined, { ...o, timeZone: "UTC" });
+    const change = (i) => (i > 0 && days[i - 1][by] ? Math.round((days[i][by] / days[i - 1][by] - 1) * 100) : null);
+    const signed = (c) => (c === null ? "–" : `${c > 0 ? "+" : c < 0 ? "−" : ""}${Math.abs(c)}%`);
+
+    // today is still filling up, so the comparison is between the last two whole days
+    const whole = days.findLastIndex((d) => d.day < todayUtc);
+    const now = days.find((d) => d.day === todayUtc);
+    const summary = [
+      now ? `Today so far <b>${fmt(now[by])}</b>` : "",
+      whole >= 0 ? `${name(days[whole].day)} <b>${fmt(days[whole][by])}</b>${change(whole) === null ? "" : ` (${signed(change(whole))} on the day before)`}` : "",
+    ].filter(Boolean).join(" · ");
+    const controls = `<div class="usage-ctl"><span class="mode" role="group" aria-label="Measure">${Object.entries(USAGE_BY)
+      .map(([k, [l]]) => `<button type="button" id="usage-${k}" aria-pressed="${by === k}" data-act="usageby" data-v="${k}">${l}</button>`)
+      .join("")}</span><button type="button" class="btn sm" id="usage-view" data-act="usagetable">${S.ui.usageTable ? "Show chart" : "Show table"}</button></div>`;
+
+    const used = USAGE_GROUPS.filter(([k]) => days.some((d) => d.groups[k]));
+    if (S.ui.usageTable) {
+      const rows = days
+        .map((d, i) => `<tr><td>${name(d.day)}${d.day === todayUtc ? ' <span class="muted">so far</span>' : ""}</td>${used.map(([k]) => `<td>${d.groups[k] ? fmt(d.groups[k][by]) : "–"}</td>`).join("")}<td class="num">${fmt(d[by])}</td><td>${d.day === todayUtc ? "–" : signed(change(i))}</td><td class="dim">${compact(d.cacheReadTokens)}</td></tr>`)
+        .reverse()
+        .join("");
+      return wrap(`<p class="note soft">${summary}</p><div class="scroll"><table class="tbl"><thead><tr><th>Day</th>${used.map(([, l]) => `<th>${l}</th>`).join("")}<th>Total</th><th>Day on day</th><th>Cache read tokens</th></tr></thead><tbody>${rows}</tbody></table></div>`, controls);
+    }
+
+    // a round axis: the smallest 1, 2 or 5 × 10ⁿ step that covers the tallest day in at most 4 steps
+    const peak = Math.max(...days.map((d) => d[by]));
+    const raw = (peak || 1) / 4;
+    const pow = 10 ** Math.floor(Math.log10(raw));
+    const step = Math.max([1, 2, 5, 10].find((m) => m * pow >= raw * 0.9999) * pow, by === "cost" ? 0.01 : 1);
+    const steps = Math.max(1, Math.ceil(peak / step - 1e-9));
+    const top = step * steps;
+    const tick = (v) => (by === "cost" ? `$${step < 1 ? v.toFixed(2) : v.toLocaleString()}` : by === "tokens" ? compact(v).replace(".0", "") : v.toLocaleString());
+    const grid = Array.from({ length: steps + 1 }, (_, i) => `<i style="bottom:${(i / steps) * 100}%"><span>${tick(i * step)}</span></i>`).join("");
+    const every = Math.ceil(days.length / 10);
+    const peakAt = days.findIndex((d) => d[by] === peak);
+    const cols = days
+      .map((d, i) => {
+        const parts = used.filter(([k]) => d.groups[k]?.[by]);
+        const last = i === days.length - 1;
+        const title = `${name(d.day, { weekday: "short", day: "numeric", month: "short" })}${d.day === todayUtc ? ", so far" : ""}`;
+        const c = d.day === todayUtc ? null : change(i);
+        const label = `${title}: ${fmt(d[by])}${c === null ? "" : `, ${signed(c)} on the day before`}. ${parts.map(([k, l]) => `${l} ${fmt(d.groups[k][by])}`).join(", ")}`;
+        // dates are counted back from the newest day, which always has one; a phone drops every other
+        const back = days.length - 1 - i;
+        const dated = back % every === 0;
+        const alt = days.length > 6 && (back / every) % 2 === 1;
+        return `<div class="ucol${i >= days.length / 2 ? " left" : ""}" id="ucol-${d.day}" tabindex="0" role="img" aria-label="${esc(label)}">
+          <div class="ubar" style="height:${(d[by] / top) * 100}%">${d[by] && (last || (i === peakAt && (days.length <= 10 || back > 2))) ? `<b>${fmt(d[by])}</b>` : ""}${parts.map(([k, , color]) => `<i style="flex-grow:${(d.groups[k][by] / d[by]) * 100};background:${color}"></i>`).join("")}</div>
+          ${dated ? `<span class="uday${alt ? " alt" : ""}">${d.day === todayUtc ? "Today" : name(d.day)}</span>` : ""}
+          <div class="utip" aria-hidden="true"><div class="muted">${title}</div><div><b>${fmt(d[by])}</b> <span class="muted">${c === null ? "" : `${signed(c)} on the day before`}</span></div>${parts.map(([k, l, color]) => `<div class="ukey"><i style="background:${color}"></i><b>${fmt(d.groups[k][by])}</b><span class="muted">${l}</span></div>`).join("")}</div></div>`;
+      })
+      .join("");
+    const legend = used.length > 1 ? `<div class="ulegend">${used.map(([, l, color]) => `<span><i style="background:${color}"></i>${l}</span>`).join("")}</div>` : "";
+    return wrap(`<p class="note soft">${summary}</p>${legend}<div class="uplot"><div class="ugrid" aria-hidden="true">${grid}</div><div class="ucols">${cols}</div></div>`, controls);
   }
 
   /** Where the money went: workers, sensors, scribe, foreman and monitor, each split by agent, then the dearest tickets. */
@@ -2409,6 +2478,8 @@
       if (e.target.closest("a, button")) return; // the title link and the buttons handle themselves
       go(impLink(el.dataset.v));
     },
+    usageby: (el) => ((S.ui.usageBy = el.dataset.v), render()),
+    usagetable: () => ((S.ui.usageTable = !S.ui.usageTable), render()),
     impshow: () => ((S.ui.impDismissed = !S.ui.impDismissed), render()),
     setjump: (el) => document.getElementById(el.dataset.v)?.scrollIntoView({ behavior: "smooth", block: "start" }),
     pause: () => post("loop/pause"),
