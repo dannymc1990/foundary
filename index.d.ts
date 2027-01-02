@@ -191,6 +191,10 @@ export interface FactoryConfig {
       claude?: {
         /** Claude Code: USD per million tokens by model, only for runs that report no cost. */
         pricing?: Record<string, { input: number; output: number; cacheRead?: number; cacheWrite?: number }>;
+        /** How long Claude keeps an agent's context cached. 5m is cheapest for agents that keep working; 1h costs more to write and only pays off with long waits between calls. auto: Claude Code decides. One of: 5m, 1h, auto. */
+        cacheTtl?: "5m" | "1h" | "auto";
+        /** On: agents also load your personal Claude settings, plugins, skills and MCP servers, which adds to the cost of every run. Off: only this repo's. Your personal default model isn't read either, so name one with --model in the assignments' args. */
+        userSetup?: boolean;
       };
       agy?: {
         /** Antigravity's --mode. In auto, the factory's hook limits commands to the lists above. */

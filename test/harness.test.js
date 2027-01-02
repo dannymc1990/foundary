@@ -354,3 +354,33 @@ test("ticketHarness names the harness category a ticket's work runs on, for list
   expect(ticketHarness(t("garden", "visual"))).toBe("visual");
   expect(ticketHarness(t("docs", "visual"))).toBe("coding"); // the scribe works docs tickets
 });
+
+test("[spec] Claude agents run without the user's own setup and on the 5-minute cache, unless the settings say otherwise", () => {
+  const def = loadAgent("worker");
+  const build = (claude, args = "") => {
+    const cfg = assigned({ coding: ["Claude", args] });
+    Object.assign(cfg.harness.providers.claude, claude);
+    return buildCommand(cfg, "worker", def, "worker", "Fix it");
+  };
+  const std = build({});
+  expect(std.args[std.args.indexOf("--setting-sources") + 1]).toBe("project");
+  expect(std.args).toContain("--strict-mcp-config");
+  expect(std.env).toEqual({ CLAUDE_CODE_PROMPT_CACHE_TTL: "5m" });
+
+  const own = build({ userSetup: true, cacheTtl: "auto" });
+  expect(own.args).not.toContain("--setting-sources");
+  expect(own.args).not.toContain("--strict-mcp-config");
+  expect(own.env).toEqual({});
+
+  const typed = build({}, "--setting-sources user,project").args;
+  expect(typed.filter((a) => a === "--setting-sources")).toHaveLength(1);
+  expect(typed[typed.indexOf("--setting-sources") + 1]).toBe("user,project");
+});
+
+test("the Claude setup and cache options leave Antigravity's command alone", () => {
+  const cmd = buildCommand(assigned({ coding: ["Antigravity"] }), "worker", loadAgent("worker"), "worker", "Fix it");
+  expect(cmd.provider).toBe("agy");
+  expect(cmd.args).not.toContain("--setting-sources");
+  expect(cmd.args).not.toContain("--strict-mcp-config");
+  expect(cmd.env ?? {}).toEqual({});
+});

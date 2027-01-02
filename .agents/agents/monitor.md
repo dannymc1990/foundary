@@ -61,7 +61,7 @@ lines; prune lines that no longer earn their place.
    with `const` unless reassigned". Check the file first; if the line is already there and the cause
    still recurs, reword it rather than adding a second one. A test that fails across unrelated
    tickets is flaky or broken on main: file one `bug` ticket for it instead of a context line.
-   You run after every merge, so most runs only have a few new failures ("· N new"); act on those
+   You run every few merges, so most runs only have a few new failures ("· N new"); act on those
    and leave causes with nothing new alone. You can't edit lint config or protected paths — put
    rule changes in `proposals`.
 5. **Ticket sources doing badly.** A sensor whose tickets have low survival, many duplicates or
