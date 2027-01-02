@@ -270,7 +270,8 @@ back to open.
   A ticket a worker finds already done on main doesn't come to you: its sensor checks each criterion and the
   ticket is dropped. It blocks only if the sensor disagrees or can't check (budget spent, sensor off), if you
   wrote the ticket yourself, or if its own work had already landed and was sent back.
-- Weekly: read `.foundary/reports/<date>.md`, especially **Proposals for you**.
+- Weekly: read `.foundary/reports/<date>.md`, and go through the monitor's proposals on the dashboard's
+  **Improvements** page (dismiss each one once handled).
 
 ### The dashboard
 
@@ -295,6 +296,8 @@ in `foundary.config.js` (`ui.port` changes the port it tries first). Its output 
   forgets where you placed it. The loop takes the first ticket in this order that has attempts left
   and whose area is free, from its next dispatch on.
 - **Review**: accept or reject finished work with the diff in front of you; answer blocked tickets.
+- **Improvements**: the monitor's proposals for you, and problems that keep coming back with the change that
+  would stop them. Dismiss one once handled; it isn't raised again.
 - **Board**, **Roadmap**, **Reports**, a command menu (Ctrl/⌘ K) and a new-ticket form (C).
 
 The page updates over server-sent events (`GET /api/events`). Every change is a `POST` with a JSON

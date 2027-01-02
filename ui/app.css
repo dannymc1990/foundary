@@ -282,9 +282,6 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; colo
 .gate .track { height: 6px; border-radius: 3px; background: var(--line); }
 .gate .track i { display: block; height: 6px; border-radius: 3px; background: var(--red); }
 .gate span:last-child { text-align: right; }
-.props { display: flex; flex-direction: column; gap: 8px; color: var(--soft); line-height: 1.5; }
-.props li { display: flex; gap: 8px; }
-.props li::before { content: "→"; color: var(--blue); }
 
 /* modals */
 .scrim { position: fixed; inset: 0; background: rgba(10, 10, 11, .72); display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; z-index: 20; overflow-y: auto; }

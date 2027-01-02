@@ -1287,10 +1287,6 @@
         <div><div class="l">Survival rate</div><div class="v">${R.outcomes.survivalRate === null ? "–" : `${Math.round(R.outcomes.survivalRate * 100)}%`} <small>${R.outcomes.survived} of ${verified} verified</small></div></div>
         <div><div class="l">Repeated questions</div><div class="v">${R.repeats.length} <small>${plural(hits, "hit")}</small></div></div></div>`;
 
-    const proposals = st.report.proposals.length
-      ? `<ul class="props">${st.report.proposals.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`
-      : `<p class="muted note">None yet. The monitor writes them with its report, ${st.cfg.everyCompleted === 1 ? "after each merge" : `after every ${st.cfg.everyCompleted} merges`}, or when you press “Run monitor”.</p>`;
-
     const gates = Object.entries(R.gate.byCheck).sort((a, b) => b[1] - a[1]);
     const maxGate = Math.max(1, ...gates.map((g) => g[1]));
     const bars = gates.length
@@ -1306,7 +1302,6 @@
     return `<div class="head"><h1>Reports</h1><span class="muted">Monitor report · last ${R.windowDays} days, live${st.report.saved ? ` · saved ${esc(st.report.saved)}.md` : " · no saved report yet"}</span></div>
     <div class="reports">
       <div class="full">${stats}</div>
-      <section class="full"><h3>Proposals for you</h3>${proposals}</section>
       ${usageByDay(R.daily)}
       ${costTable(R.cost)}
       <section class="full"><h3>Gate failures <span class="muted sub">· ${plural(R.gate.runs, "gate run")}</span></h3>
@@ -1423,7 +1418,7 @@
   // isNew: not dismissed (a dismissed one never comes back); unread: its page not opened since it last happened
   const newImprovements = () => (S.state.improvements ?? []).filter((i) => i.isNew);
   const unreadImprovements = () => (S.state.improvements ?? []).filter((i) => i.unread);
-  const RULE_LABEL = { "no-change": "No change", crash: "Crash", worktree: "Worktree", "rebase-gate": "Gate after rebase", "merge-conflict": "Merge conflict", "no-deps": "Setup", "harness-start": "Harness", "out-of-attempts": "Failed", "gate-check": "Gate", "agent-failed": "Agent runs", rejected: "Rejected", blocked: "Blocked" };
+  const RULE_LABEL = { proposal: "Proposal", "no-change": "No change", crash: "Crash", worktree: "Worktree", "rebase-gate": "Gate after rebase", "merge-conflict": "Merge conflict", "no-deps": "Setup", "harness-start": "Harness", "out-of-attempts": "Failed", "gate-check": "Gate", "agent-failed": "Agent runs", rejected: "Rejected", blocked: "Blocked" };
 
   // what each kind of problem means: the detail page's lead paragraph
   const RULE_WHY = {
@@ -1451,7 +1446,7 @@
       ? `<button class="ibtn act" type="button" data-act="impdismiss" data-id="${esc(i.id)}" aria-label="Dismiss suggestion" title="Dismiss">${ICON.x}</button>`
       : `<button type="button" class="btn sm" data-act="imprestore" data-id="${esc(i.id)}" title="Dismissed ${esc(new Date(i.dismissedAt).toLocaleString())}">Restore</button>`;
 
-  /** Repeated failures and blockages, grouped: one row each, opening a page that explains it. */
+  /** The monitor's proposals, then repeated failures and blockages, grouped: one row each, opening a page that explains it. */
   function pageImprovements() {
     if (S.route.id) return pageImprovement(decodeURIComponent(S.route.id));
     const all = S.state.improvements ?? [];
@@ -1464,11 +1459,21 @@
       <td>${i.tickets.length || `<span class="dim">–</span>`}</td>
       <td>${when(i.lastSeen, "Last seen")}</td>
       <td class="imp-act">${impRowAct(i)}</td></tr>`;
+    const isProposal = (i) => i.rule === "proposal";
+    const proposals = fresh.filter(isProposal);
+    const problems = fresh.filter((i) => !isProposal(i));
+    const ideaRow = (i) => `<tr class="${i.isNew ? "fresh" : "gone"} imp-row" data-act="impopen" data-v="${esc(i.id)}">
+      <td class="imp-what"><div class="imp-line">${i.unread ? `<span class="tag-new">new</span>` : ""}<a class="imp-title" href="${impLink(i.id)}">${esc(i.title)}</a></div></td>
+      <td>${when(i.lastSeen, "Proposed")}</td>
+      <td class="imp-act">${impRowAct(i)}</td></tr>`;
+    const ideas = `<div class="scroll"><table class="tbl imp"><thead><tr><th>Proposal</th><th>Proposed</th><th></th></tr></thead><tbody>${proposals.map(ideaRow).join("")}</tbody></table></div>`;
+    const everyN = S.state.cfg.everyCompleted;
     const table = (rows) => `<div class="scroll"><table class="tbl imp"><thead><tr><th>Problem</th><th>Seen</th><th>Tickets</th><th>Last</th><th></th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table></div>`;
-    return `<div class="head"><h1>Improvements</h1><span class="muted">Repeated failures and blockages in the last 30 days · open one to see what to change in the factory · new until you open it, and new again if it happens after that</span>
+    return `<div class="head"><h1>Improvements</h1><span class="muted">The monitor's proposals, and repeated failures and blockages, from the last 30 days · open one to see what to change · new until you open it, and new again if it happens after that</span>
       ${fresh.length > 1 ? `<span class="right"><button type="button" class="btn sm" data-act="impdismiss">Dismiss all ${fresh.length}</button></span>` : ""}</div>
     <div class="reports">
-      <section class="full">${fresh.length ? table(fresh) : `<p class="empty">Nothing new. Suggestions show up here when tickets keep failing, blocking or finishing without changes.</p>`}</section>
+      <section class="full"><h3>Proposals from the monitor</h3>${proposals.length ? ideas : `<p class="muted note">None open. The monitor writes them ${everyN === 1 ? "after each merge" : `after every ${everyN} merges`}, or when you press “Run monitor”.</p>`}</section>
+      <section class="full"><h3>Repeated problems</h3>${problems.length ? table(problems) : `<p class="muted note">Nothing new. Suggestions show up here when tickets keep failing, blocking or finishing without changes.</p>`}</section>
       ${old.length ? `<section class="full"><h3><button type="button" class="linkish" data-act="impshow">${S.ui.impDismissed ? "Hide" : "Show"} dismissed (${old.length})</button></h3>${S.ui.impDismissed ? table(old) : ""}</section>` : ""}
     </div>`;
   }
@@ -1477,7 +1482,7 @@
   function pageImprovement(id) {
     const i = (S.state.improvements ?? []).find((x) => x.id === id);
     const crumb = `<a class="crumb" href="#/improvements">Improvements</a>`;
-    if (!i) return `<div class="head">${crumb}</div><p class="empty">This suggestion is gone: it hasn't happened in the last 30 days.</p>`;
+    if (!i) return `<div class="head">${crumb}</div><p class="empty">This suggestion is gone: it is more than 30 days old.</p>`;
     // opening the page reads it: the new tag goes (here at once, on the server for next time)
     if (i.unread) {
       i.unread = false;
@@ -1500,17 +1505,17 @@
       <div><h1>${esc(i.title)}</h1>
         ${i.detail && !i.title.includes(i.detail) ? `<div class="problem"><div class="ph"><span class="dot"></span><b>Latest occurrence</b><span class="grow"></span></div><div class="first">${refs(i.detail)}</div></div>` : ""}
         ${RULE_WHY[i.rule] ? `<p class="lead">${esc(RULE_WHY[i.rule])}</p>` : ""}</div>
-      <section><h2>Suggested change</h2><div class="imp-fix">${refs(i.suggestion)}</div></section>
+      <section><h2>${i.rule === "proposal" ? "What the monitor proposes" : "Suggested change"}</h2><div class="imp-fix">${refs(i.suggestion)}</div></section>
       <section><h2>Tickets · ${i.tickets.length}</h2>${tix.length ? `<ul class="imp-tix">${tix.join("")}</ul>` : `<p class="muted">Not tied to a ticket.</p>`}</section>
       ${seen ? `<section><h2>Seen ${times(i.count)}${occ.length < i.count ? ` · latest ${occ.length}` : ""}</h2><ol class="timeline">${seen}</ol></section>` : ""}
     </article>
     <aside class="aside"><dl>
       <dt>Status</dt><dd>${i.isNew ? "Open" : `Dismissed ${when(i.dismissedAt, "Dismissed")}`}</dd>
       <dt>Kind</dt><dd><span class="chip">${esc(label)}</span></dd>
-      <dt>Seen</dt><dd>${times(i.count)}</dd>
+      ${i.rule === "proposal" ? "" : `<dt>Seen</dt><dd>${times(i.count)}</dd>`}
       <dt>Tickets</dt><dd>${i.tickets.length}</dd>
-      <dt>First seen</dt><dd>${when(i.firstSeen, "First seen")}</dd>
-      <dt>Last seen</dt><dd>${when(i.lastSeen, "Last seen")}</dd>
+      ${i.rule === "proposal" ? `<dt>Proposed</dt><dd>${when(i.firstSeen, "Proposed")}</dd>` : `<dt>First seen</dt><dd>${when(i.firstSeen, "First seen")}</dd>
+      <dt>Last seen</dt><dd>${when(i.lastSeen, "Last seen")}</dd>`}
       ${i.provider ? `<dt>Provider</dt><dd>${esc(i.provider)}</dd>` : ""}
       ${i.agents?.length ? `<dt>Agents</dt><dd class="stack">${i.agents.map(esc).join("<br>")}</dd>` : ""}
       <dt>Id</dt><dd class="stack">${esc(i.id)}</dd>

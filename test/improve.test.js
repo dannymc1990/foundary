@@ -140,3 +140,14 @@ test("an agy worker that stopped without its final JSON is asked once more on th
   expect(needsReportNudge({ ...run, sessionId: undefined }, null)).toBe(false);
   expect(needsReportNudge({ ...run, provider: "claude" }, null)).toBe(false);
 });
+
+test("a monitor proposal is listed with its ticket, and stays dismissed", () => {
+  const text = "Drop t-385 with `bun node_modules/foundary/cli.js drop t-385`, not re-file it. t-326 covers it.";
+  const proposals = [{ t: at(2), text }, { t: at(31 * 24), text: "Too old to show." }];
+  const rows = buildImprovements({ tickets: [], events: [], proposals, now: NOW, store: { dismissed: {} } });
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({ rule: "proposal", suggestion: text, tickets: ["t-385", "t-326"], isNew: true, unread: true });
+  expect(rows[0].title).toBe("Drop t-385 with `bun node_modules/foundary/cli.js drop t-385`, not re-file it");
+  const [after] = buildImprovements({ tickets: [], events: [], proposals, now: NOW, store: { dismissed: { [rows[0].id]: at(1) } } });
+  expect(after).toMatchObject({ isNew: false, unread: false });
+});
